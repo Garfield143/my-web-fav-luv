@@ -1,0 +1,4519 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Maison Soleil · Private Collection</title>
+  <meta name="description" content="Private members lounge — by invitation only." />
+  <meta property="og:title" content="Maison Soleil" />
+  <meta property="og:description" content="Private Collection · Members Only" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#050403" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌻</text></svg>" />
+
+  <!-- ฟอนต์: โหลดเฉพาะน้ำหนักที่ใช้จริง -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Mali:wght@400;500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       0. รีเซ็ตพื้นฐาน (แทน Tailwind)
+       ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { background: none; border: 0; cursor: pointer; }
+    img, canvas { display: block; }
+    .hidden { display: none !important; }
+
+    :root {
+      --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html, body {
+      font-family: 'Mali', 'Prompt', sans-serif;
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100vh;
+      max-height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      user-select: none;
+      -webkit-user-select: none;
+      background: #050403;
+      color: #f5efe0;
+    }
+
+    html.admin-scroll-mode {
+      height: auto;
+      min-height: 100dvh;
+      max-height: none;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior-y: auto;
+      touch-action: auto;
+    }
+    body.admin-scroll-mode {
+      height: auto;
+      min-height: 100dvh;
+      max-height: none;
+      overflow-x: hidden;
+      overflow-y: visible;
+      overscroll-behavior-y: auto;
+      touch-action: auto;
+      user-select: text;
+      -webkit-user-select: text;
+      background: radial-gradient(ellipse 60% 40% at 50% 0%, rgba(212, 160, 23, 0.10) 0%, transparent 70%), #0b0a08;
+    }
+    input, textarea, select { user-select: text; -webkit-user-select: text; }
+
+    .lux-serif { font-family: 'Cormorant Garamond', 'Prompt', serif; }
+    .lux-thai { font-family: 'Prompt', sans-serif; }
+
+    /* หน้าจอแต่ละหน้า */
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.7s ease;
+    }
+    .stars-layer { position: absolute; inset: 0; pointer-events: none; }
+
+    /* องค์ประกอบที่ค่อย ๆ โผล่ (ปุ่มไปต่อ) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(1rem);
+      pointer-events: none;
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    .reveal.show { opacity: 1; transform: none; pointer-events: auto; }
+
+    /* =========================================================
+       1. ปุ่มลอยมุมจอ (ไม่มีกระจกเบลอ เพื่อไม่ให้หนักตอนต้นไม้หมุน)
+       ========================================================= */
+    body {
+      --fb-bg: rgba(20, 16, 12, 0.9);
+      --fb-border: rgba(212, 175, 55, 0.32);
+      --fb-text: #f6e27a;
+      --fb-glow: rgba(212, 175, 55, 0.14);
+    }
+    body[data-theme="rose"] { --fb-bg: rgba(32, 16, 24, 0.9); --fb-border: rgba(214, 140, 165, 0.38); --fb-text: #f3cfdc; --fb-glow: rgba(214, 140, 165, 0.16); }
+    body[data-theme="xmas-emerald"] { --fb-bg: rgba(3, 22, 17, 0.88); --fb-border: rgba(52, 211, 153, 0.38); --fb-text: #a7f3d0; --fb-glow: rgba(16, 185, 129, 0.22); }
+    body[data-theme="xmas-pink"] { --fb-bg: rgba(30, 8, 20, 0.88); --fb-border: rgba(244, 114, 182, 0.4); --fb-text: #f9a8d4; --fb-glow: rgba(236, 72, 153, 0.2); }
+    body[data-theme="xmas-cyber"] { --fb-bg: rgba(4, 18, 30, 0.88); --fb-border: rgba(56, 189, 248, 0.4); --fb-text: #bae6fd; --fb-glow: rgba(56, 189, 248, 0.2); }
+    body[data-theme="xmas-gold"] { --fb-bg: rgba(26, 18, 4, 0.88); --fb-border: rgba(251, 191, 36, 0.4); --fb-text: #fde68a; --fb-glow: rgba(251, 191, 36, 0.2); }
+    body[data-theme="letter"] { --fb-bg: rgba(34, 25, 16, 0.88); --fb-border: rgba(214, 180, 130, 0.4); --fb-text: #f1dfbf; --fb-glow: rgba(214, 170, 100, 0.15); }
+
+    .floating-btn {
+      position: fixed;
+      top: calc(0.875rem + var(--safe-top));
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 1rem;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.6;
+      border-radius: 9999px;
+      background: var(--fb-bg);
+      border: 1px solid var(--fb-border);
+      color: var(--fb-text);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 18px var(--fb-glow);
+      transition: background 0.6s ease, color 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease, opacity 0.6s ease, transform 0.15s ease;
+    }
+    .floating-btn:active { transform: scale(0.95); }
+    .fb-left { left: calc(0.875rem + var(--safe-left)); }
+    .fb-right { right: calc(0.875rem + var(--safe-right)); }
+    #music-icon { display: inline-block; font-size: 1rem; }
+    body[data-theme="prelude"] .floating-btn { opacity: 0.15; }
+    body[data-theme="prelude"] .floating-btn:hover { opacity: 0.85; }
+
+    .audio-hint {
+      position: fixed;
+      left: 50%;
+      bottom: calc(1.1rem + var(--safe-bottom));
+      z-index: 60;
+      padding: 0.55rem 1.15rem;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.78rem;
+      line-height: 1.7;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      border-radius: 9999px;
+      background: var(--fb-bg);
+      border: 1px solid var(--fb-border);
+      color: var(--fb-text);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), 0 0 22px var(--fb-glow);
+      opacity: 0;
+      transform: translate(-50%, 14px);
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .audio-hint.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+
+    /* =========================================================
+       2. แอนิเมชันทั่วไป
+       ========================================================= */
+    @keyframes gentleBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .animate-gentle-bounce { animation: gentleBounce 2.6s ease-in-out infinite; }
+
+    @keyframes heartBeat { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.18); } 50% { transform: scale(0.96); } 75% { transform: scale(1.12); } }
+    .animate-heartbeat { display: inline-block; animation: heartBeat 1.5s ease-in-out infinite; }
+
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .animate-spin-slow { animation: spinSlow 4.5s linear infinite; }
+
+    .yes-panic-transition {
+      transition: left 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.2s ease, opacity 0.2s ease;
+    }
+    @keyframes startledShake {
+      0%, 100% { transform: rotate(0deg) scale(1.08); }
+      20% { transform: rotate(-14deg) scale(1.15); }
+      40% { transform: rotate(14deg) scale(1.12); }
+      60% { transform: rotate(-10deg) scale(1.14); }
+      80% { transform: rotate(10deg) scale(1.1); }
+    }
+    .animate-startled-shake { animation: startledShake 0.34s ease-in-out; }
+    @keyframes flyOutPanic {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1.05); opacity: 1; }
+      20% { transform: translate(-18px, 16px) rotate(-25deg) scale(0.92); opacity: 1; }
+      100% { transform: translate(120vw, -125vh) rotate(1080deg) scale(0.2); opacity: 0; }
+    }
+    .animate-fly-out-panic { animation: flyOutPanic 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; pointer-events: none; }
+    .no-btn-transition { transition: opacity 0.14s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease; }
+    .laugh-emoji-transition { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; }
+
+    @keyframes softBreath { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.8; } }
+
+    .story-star { position: absolute; border-radius: 9999px; background: #fff7d6; animation: storyTwinkle ease-in-out infinite; }
+    @keyframes storyTwinkle { 0%, 100% { opacity: 0.12; transform: scale(0.8); } 50% { opacity: 0.9; transform: scale(1.25); } }
+
+    /* =========================================================
+       3. หน้า Login (ดำทอง)
+       ========================================================= */
+    .login-screen { z-index: 30; padding: 1.5rem 1.25rem; }
+    .lux-bg {
+      background:
+        radial-gradient(ellipse 60% 45% at 50% 28%, rgba(212, 160, 23, 0.16) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 85% 100%, rgba(180, 120, 20, 0.08) 0%, transparent 70%),
+        radial-gradient(circle at 50% 40%, #15110a 0%, #0b0a08 50%, #050505 100%);
+    }
+    .lux-card {
+      position: relative;
+      width: 100%;
+      max-width: 24rem;
+      max-height: 100%;
+      overflow-y: auto;
+      border-radius: 28px;
+      padding: 2.5rem 1.75rem 1.75rem;
+      text-align: center;
+      background: linear-gradient(160deg, rgba(30, 25, 17, 0.96) 0%, rgba(12, 11, 10, 0.97) 60%);
+      border: 1px solid rgba(212, 175, 55, 0.26);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 236, 179, 0.08);
+    }
+    .lux-card-topline { position: absolute; top: 0; left: 2.5rem; right: 2.5rem; }
+    .lux-divider { display: block; height: 1px; background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.55), transparent); }
+
+    .sf-wrap { position: relative; width: 6rem; height: 6rem; margin: 0 auto 1.5rem; }
+    .sunflower-halo {
+      position: absolute;
+      inset: -35%;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(245, 180, 0, 0.30) 0%, rgba(245, 180, 0, 0.08) 45%, transparent 68%);
+      animation: haloPulse 4.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes haloPulse { 0%, 100% { opacity: 0.65; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.06); } }
+    .sunflower-svg { position: relative; width: 100%; height: 100%; filter: drop-shadow(0 6px 18px rgba(245, 180, 0, 0.35)); animation: spinSlow 70s linear infinite; }
+
+    .lux-kicker { font-size: 11px; letter-spacing: 0.45em; color: rgba(253, 230, 138, 0.55); margin-bottom: 0.375rem; }
+    .lux-title { font-size: 2.25rem; font-weight: 600; letter-spacing: 0.025em; line-height: 1.25; margin-bottom: 0.375rem; }
+    .lux-gold-text {
+      background: linear-gradient(90deg, #a8781f 0%, #f6e27a 25%, #c9a227 50%, #f6e27a 75%, #a8781f 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      padding: 0.1em 0.05em;
+      animation: goldShine 7s linear 2; /* วิ่ง 2 รอบแล้วหยุด ไม่วาดใหม่ตลอดเวลา */
+    }
+    @keyframes goldShine { to { background-position: 200% center; } }
+    .lux-sub { font-size: 0.75rem; font-weight: 300; letter-spacing: 0.025em; color: #a8a29e; }
+
+    .lux-sep { display: flex; align-items: center; gap: 0.75rem; margin: 1.5rem 0; }
+    .lux-sep .lux-divider { flex: 1; }
+    .lux-sep-star { color: rgba(252, 211, 77, 0.7); font-size: 10px; }
+
+    .login-form { display: grid; gap: 1rem; text-align: left; }
+    .lux-label { display: block; font-size: 11px; letter-spacing: 0.18em; color: rgba(254, 243, 199, 0.55); margin-bottom: 0.5rem; }
+    .lux-input {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      font-size: 1rem;
+      border-radius: 0.75rem;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      color: #f5efe0;
+      letter-spacing: 0.06em;
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .lux-input::placeholder { color: rgba(245, 239, 224, 0.28); }
+    .lux-input:focus {
+      outline: none;
+      border-color: rgba(246, 226, 122, 0.7);
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12), 0 0 24px rgba(212, 175, 55, 0.10);
+    }
+    .login-error {
+      font-size: 0.75rem;
+      line-height: 1.7;
+      text-align: center;
+      color: rgba(254, 205, 211, 0.9);
+      background: rgba(76, 5, 25, 0.4);
+      border: 1px solid rgba(253, 164, 175, 0.2);
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+    }
+    .lux-btn {
+      width: 100%;
+      padding: 0.875rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      border-radius: 0.75rem;
+      color: #1a1408;
+      background: linear-gradient(120deg, #8a6a1f 0%, #d9b44a 30%, #f8e7a1 50%, #d9b44a 70%, #8a6a1f 100%);
+      background-size: 220% auto;
+      background-position: left center;
+      box-shadow: 0 10px 30px rgba(212, 175, 55, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: background-position 0.7s ease, transform 0.15s ease, box-shadow 0.3s ease;
+    }
+    .lux-btn:hover { background-position: right center; box-shadow: 0 14px 38px rgba(212, 175, 55, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+    .lux-btn:active { transform: scale(0.98); }
+    .login-hint { margin-top: 1.5rem; font-size: 11px; color: #78716c; }
+    .login-hint span { color: rgba(253, 230, 138, 0.8); letter-spacing: 0.2em; }
+    .login-foot { margin-top: 0.75rem; font-size: 10px; letter-spacing: 0.4em; color: #57534e; }
+
+    @keyframes luxFadeUp { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: none; } }
+    .lux-enter { animation: luxFadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    @keyframes luxShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(3px); }
+    }
+    .lux-shake { animation: luxShake 0.45s ease; }
+
+    /* =========================================================
+       4. หน้าข้อความ 3 ช่วง
+       ========================================================= */
+    .story-screen { z-index: 20; }
+    .story-night-bg {
+      background:
+        radial-gradient(ellipse 55% 40% at 50% 45%, rgba(212, 160, 23, 0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 35% at 50% 100%, rgba(244, 114, 182, 0.07) 0%, transparent 70%),
+        radial-gradient(circle at 50% 50%, #120d0a 0%, #070605 55%, #000000 100%);
+    }
+    .story-night-bg-rose {
+      background:
+        radial-gradient(ellipse 55% 40% at 50% 45%, rgba(244, 114, 182, 0.14) 0%, transparent 70%),
+        radial-gradient(ellipse 45% 35% at 50% 100%, rgba(212, 160, 23, 0.08) 0%, transparent 70%),
+        radial-gradient(circle at 50% 50%, #170a10 0%, #080406 55%, #000000 100%);
+    }
+    .story-wrap {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 36rem;
+      padding: 0 1.5rem;
+      text-align: center;
+    }
+    .story-sparkle { display: inline-block; font-size: 1rem; margin-bottom: 1.5rem; animation: storySparkle 3s ease-in-out infinite; }
+    .story-sparkle.gold { color: rgba(253, 230, 138, 0.8); }
+    .story-sparkle.rose { color: rgba(251, 207, 232, 0.8); }
+    @keyframes storySparkle { 0%, 100% { opacity: 0.45; transform: scale(0.9) rotate(0deg); } 50% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
+
+    .story-line-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 10rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 0 22px rgba(251, 191, 36, 0.28));
+    }
+    .story-line {
+      font-size: 1.5rem;
+      font-weight: 600;
+      padding: 0 0.5rem;
+      line-height: 1.9;
+      opacity: 0;
+      transform: translateY(16px);
+      filter: blur(8px);
+      transition: opacity 1.2s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), filter 1.2s ease;
+    }
+    .story-line.show { opacity: 1; transform: none; filter: blur(0); }
+    .story-line.leave { opacity: 0; transform: translateY(-14px); filter: blur(8px); }
+
+    .story-text {
+      font-family: 'Mali', 'Prompt', sans-serif;
+      background: linear-gradient(90deg, #fde68a 0%, #fbcfe8 50%, #fde68a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      padding: 0.45em 0.12em;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .story-text-rose { background: linear-gradient(90deg, #fbcfe8 0%, #fde68a 50%, #fbcfe8 100%); -webkit-background-clip: text; background-clip: text; }
+
+    .story-next { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+    .story-dots { display: flex; align-items: center; gap: 0.625rem; margin-top: 2rem; }
+    .story-dot { width: 6px; height: 6px; border-radius: 9999px; background: rgba(253, 230, 138, 0.18); transition: all 0.6s ease; }
+    .story-dot.active { width: 20px; background: #fcd34d; box-shadow: 0 0 10px rgba(252, 211, 77, 0.8); }
+
+    .story-btn {
+      padding: 0.875rem 2rem;
+      font-family: 'Mali', 'Prompt', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.7;
+      border-radius: 9999px;
+      color: #fff7e6;
+      background: linear-gradient(120deg, rgba(225, 29, 72, 0.88) 0%, rgba(219, 39, 119, 0.88) 45%, rgba(217, 119, 6, 0.88) 100%);
+      border: 1px solid rgba(253, 230, 138, 0.45);
+      box-shadow: 0 0 30px rgba(251, 146, 60, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.3s ease;
+    }
+    .story-btn:hover { box-shadow: 0 0 42px rgba(251, 146, 60, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+    .story-btn:active { transform: scale(0.96); }
+
+    .sound-hint {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(2.5rem + var(--safe-bottom));
+      z-index: 10;
+      padding: 0 1.5rem;
+      text-align: center;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 300;
+      font-size: 0.78rem;
+      line-height: 1.9;
+      letter-spacing: 0.2em;
+      color: rgba(253, 230, 138, 0.6);
+      animation: softBreath 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    /* =========================================================
+       5. จอมืด + คริสต์มาส
+       ========================================================= */
+    .prelude-screen { z-index: 35; background: #000000; }
+    .prelude-hint {
+      padding: 0 2rem;
+      text-align: center;
+      font-family: 'Prompt', sans-serif;
+      font-weight: 300;
+      font-size: 0.875rem;
+      line-height: 1.9;
+      letter-spacing: 0.25em;
+      color: rgba(253, 230, 138, 0.6);
+      animation: softBreath 3.2s ease-in-out infinite;
+    }
+
+    .xmas-screen { z-index: 20; justify-content: space-between; background: radial-gradient(circle at 50% 42%, #071318 0%, #03060a 55%, #000000 100%); }
+    #christmas-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+    .xmas-top { position: relative; z-index: 10; padding: calc(3.5rem + var(--safe-top)) 1.25rem 0; text-align: center; pointer-events: none; }
+    .xmas-badge {
+      display: inline-block;
+      padding: 0.25rem 1rem;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.7;
+      letter-spacing: 0.05em;
+      border: 1px solid;
+      border-radius: 9999px;
+      box-shadow: 0 10px 15px rgba(0, 0, 0, 0.3);
+      color: #6ee7b7;
+      background: rgba(2, 44, 34, 0.8);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .xmas-badge[data-tone="pink"] { color: #f9a8d4; background: rgba(80, 7, 36, 0.8); border-color: rgba(236, 72, 153, 0.4); }
+    .xmas-badge[data-tone="cyber"] { color: #67e8f9; background: rgba(8, 51, 68, 0.8); border-color: rgba(6, 182, 212, 0.4); }
+    .xmas-badge[data-tone="gold"] { color: #fcd34d; background: rgba(69, 26, 3, 0.8); border-color: rgba(245, 158, 11, 0.4); }
+    .xmas-status { margin-top: 0.625rem; font-size: 0.875rem; font-weight: 500; line-height: 1.7; color: rgba(209, 250, 229, 0.9); text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
+    .xmas-bottom {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 1.25rem calc(2rem + var(--safe-bottom));
+      transition-duration: 0.7s;
+    }
+    .xmas-tip { margin-bottom: 0.625rem; font-size: 0.75rem; line-height: 1.7; text-align: center; color: rgba(203, 213, 225, 0.8); }
+
+    /* =========================================================
+       6. หน้าคำถาม (ชมพูกุหลาบหม่น)
+       ========================================================= */
+    .q-screen {
+      z-index: 20;
+      padding: 4rem 1.25rem 1.5rem;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 65% 50% at 50% 30%, rgba(196, 118, 142, 0.18) 0%, transparent 70%),
+        radial-gradient(circle at 50% 50%, #1e1118 0%, #11080d 55%, #050304 100%);
+    }
+    .q-wrap { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; width: 100%; }
+    .q-head { margin-bottom: 1rem; }
+    .q-badge {
+      display: inline-block;
+      padding: 0.25rem 1rem;
+      margin-bottom: 0.6rem;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      line-height: 1.8;
+      color: #f3cfdc;
+      background: rgba(36, 16, 26, 0.85);
+      border: 1px solid rgba(214, 140, 165, 0.38);
+      border-radius: 9999px;
+    }
+    .q-title { font-size: 1.875rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.55; color: #f8dfe8; text-shadow: 0 0 24px rgba(214, 140, 165, 0.35); }
+    .q-media { position: relative; margin-bottom: 1.25rem; }
+    .q-frame {
+      width: 14rem;
+      height: 14rem;
+      max-width: 68vw;
+      max-height: 33vh;
+      max-height: 33dvh;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      background: #1a0f15;
+      border: 3px solid rgba(214, 140, 165, 0.42);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7), 0 0 30px rgba(214, 140, 165, 0.12);
+    }
+    .q-frame img { width: 100%; height: 100%; object-fit: cover; }
+    .q-pleading {
+      position: absolute;
+      top: -0.75rem;
+      right: -0.75rem;
+      width: 2.5rem;
+      height: 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      background: #0c0a09;
+      border: 1px solid rgba(249, 168, 212, 0.4);
+      border-radius: 9999px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+    .tease-caption {
+      min-height: 1.9rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1.7;
+      color: rgba(251, 207, 232, 0.85);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .q-buttons { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem; width: 100%; max-width: 24rem; min-height: 76px; }
+    .q-btn { position: relative; z-index: 30; border-radius: 9999px; white-space: nowrap; line-height: 1.6; }
+    .q-btn:focus { outline: none; }
+    .q-yes {
+      padding: 0.875rem 2rem;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: #2a1019;
+      background: linear-gradient(120deg, #c98aa0 0%, #f2d3de 50%, #c98aa0 100%);
+      box-shadow: 0 8px 24px rgba(201, 138, 160, 0.35);
+    }
+    .q-no {
+      padding: 0.875rem 1.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #d6d3d1;
+      background: rgba(30, 20, 25, 0.95);
+      border: 1.5px solid rgba(168, 162, 158, 0.35);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+    }
+    .q-no:hover { background: rgba(43, 28, 35, 0.95); }
+    .q-emoji {
+      position: relative;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 4rem;
+      height: 4rem;
+      font-size: 1.875rem;
+      border-radius: 9999px;
+      user-select: none;
+      background: rgba(30, 20, 25, 0.95);
+      border: 2px solid rgba(214, 140, 165, 0.75);
+      box-shadow: 0 8px 24px rgba(214, 140, 165, 0.3);
+    }
+
+    /* =========================================================
+       7. หน้าซองจดหมาย
+       ลำดับชั้น: ด้านหลัง 1 → ฝาตอนเปิด 2 → กระดาษ 3 → กระเป๋าซอง 4 → แสตมป์/ชื่อ 5 → ฝาตอนปิด 6
+       ========================================================= */
+    .letter-screen {
+      z-index: 40;
+      padding: calc(3.5rem + var(--safe-top)) 1rem calc(1rem + var(--safe-bottom));
+      transition: opacity 1s ease;
+      background:
+        radial-gradient(ellipse 60% 45% at 50% 45%, rgba(214, 170, 100, 0.11) 0%, transparent 70%),
+        radial-gradient(circle at 50% 50%, #120e0a 0%, #070504 60%, #000000 100%);
+    }
+    .letter-screen .stars-layer { opacity: 0.5; }
+
+    .letter-stack { position: relative; z-index: 10; display: grid; place-items: center; width: 100%; height: 100%; }
+    .letter-stack > * { grid-area: 1 / 1; }
+
+    .env-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 4.5rem;
+      transition: opacity 0.9s ease, transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* [FIX] ไม่ค้างค่าหลังแอนิเมชันจบ ซองจึงจางหายได้ */
+    .env-stage.appear { animation: envAppear 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+    @keyframes envAppear { from { opacity: 0; transform: translateY(24px) scale(0.97); } to { opacity: 1; transform: none; } }
+    .env-stage.leave { opacity: 0; transform: translateY(70px) scale(0.92); pointer-events: none; }
+
+    .env-float { animation: envFloat 4.5s ease-in-out infinite; }
+    .env-stage.opening .env-float { animation-play-state: paused; }
+    @keyframes envFloat {
+      0%, 100% { transform: translateY(0) rotate(-1.4deg); }
+      50% { transform: translateY(-8px) rotate(0.6deg); }
+    }
+
+    .envelope {
+      position: relative;
+      width: min(84vw, 360px);
+      aspect-ratio: 16 / 10.5;
+      cursor: pointer;
+      outline: none;
+      transition: transform 0.3s ease;
+    }
+    @supports not (aspect-ratio: 1 / 1) {
+      .envelope { height: calc(min(84vw, 360px) * 0.656); }
+    }
+    .envelope:not(.open):hover { transform: translateY(-3px); }
+    .envelope:focus-visible { outline: 2px solid rgba(241, 223, 191, 0.5); outline-offset: 8px; border-radius: 10px; }
+
+    /* [PERF] เงาซองเป็นเงาธรรมดาของสี่เหลี่ยม ไม่ต้องคำนวณจากรูปทรงทุกเฟรม */
+    .env-back {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: 7px;
+      background: var(--grain), linear-gradient(180deg, #b69a72 0%, #c9af88 60%, #d2b994 100%);
+      box-shadow: inset 0 10px 18px rgba(70, 50, 30, 0.35), 0 26px 40px rgba(0, 0, 0, 0.5), 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .env-paper {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      top: 6%;
+      bottom: 7%;
+      z-index: 3;
+      border-radius: 3px;
+      background:
+        linear-gradient(to bottom, transparent 0, transparent calc(100% - 1px), rgba(140, 112, 78, 0.3) calc(100% - 1px)) 0 10px / 100% 13px repeat-y,
+        linear-gradient(175deg, #fdf9f0, #f4ead4);
+      box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.12);
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .envelope.lift .env-paper { transform: translateY(-56%); }
+
+    .env-flap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 56%;
+      z-index: 6;
+      transform-origin: top center;
+      transform: perspective(900px) rotateX(0deg);
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.45, 0.05, 0.25, 1), z-index 0s linear 0.42s;
+    }
+    .envelope.open .env-flap { transform: perspective(900px) rotateX(180deg); z-index: 2; }
+    .env-flap-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+    .env-flap-shade {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform: translateY(3px);
+      background: rgba(60, 40, 20, 0.22);
+    }
+    .env-flap-front {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-radius: 7px 7px 0 0;
+      background: var(--grain), linear-gradient(180deg, #e2cfad 0%, #d5bd96 100%);
+    }
+    .env-flap-back {
+      clip-path: polygon(0 100%, 100% 100%, 50% 0);
+      transform: rotateX(180deg);
+      background: var(--grain), linear-gradient(0deg, #c4a87f 0%, #b89b72 100%);
+    }
+
+    .env-seal {
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      transform: translate(-50%, -62%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: rgba(255, 246, 228, 0.75);
+      background: radial-gradient(circle at 35% 30%, #c3a37a, #9c7d56);
+      box-shadow: 0 2px 4px rgba(60, 40, 20, 0.35), inset 0 0 0 3px rgba(255, 245, 225, 0.18);
+      transition: opacity 0.3s ease, transform 0.35s ease;
+    }
+    .envelope.open .env-seal { opacity: 0; transform: translate(-50%, -40%) rotate(25deg) scale(0.8); }
+
+    .env-pockets { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+    .env-pockets > div { position: absolute; inset: 0; border-radius: 7px; }
+    .env-shade-l { clip-path: polygon(0 0, 53.5% 55.5%, 0 100%); background: rgba(60, 40, 20, 0.12); }
+    .env-shade-r { clip-path: polygon(100% 0, 46.5% 55.5%, 100% 100%); background: rgba(60, 40, 20, 0.12); }
+    .env-side-l { clip-path: polygon(0 0, 52% 55%, 0 100%); background: var(--grain), linear-gradient(100deg, #d7c09b 0%, #cdb48c 100%); }
+    .env-side-r { clip-path: polygon(100% 0, 48% 55%, 100% 100%); background: var(--grain), linear-gradient(260deg, #d7c09b 0%, #cdb48c 100%); }
+    .env-shade-b { clip-path: polygon(0 100%, 50% 44.3%, 100% 100%); background: rgba(60, 40, 20, 0.16); }
+    .env-bottom { clip-path: polygon(0 100%, 50% 46%, 100% 100%); background: var(--grain), linear-gradient(0deg, #e0cba7 0%, #d4bb94 100%); }
+
+    .env-label { position: absolute; left: 8%; bottom: 11%; z-index: 5; pointer-events: none; color: #3d3226; text-align: left; }
+    .env-title {
+      font-family: 'Mali', 'Prompt', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      line-height: 1.9;
+      min-width: 8.5rem;
+      padding: 0 0.2rem 1px;
+      border-bottom: 1px dashed rgba(61, 50, 38, 0.45);
+    }
+    .env-sub { margin-top: 3px; font-family: 'Prompt', sans-serif; font-size: 0.58rem; letter-spacing: 0.16em; line-height: 1.7; color: rgba(61, 50, 38, 0.62); }
+
+    .env-stamp {
+      position: absolute;
+      right: 6%;
+      bottom: 11%;
+      z-index: 5;
+      width: 46px;
+      height: 56px;
+      padding: 4px;
+      transform: rotate(3deg);
+      background: radial-gradient(circle at center, transparent 1.7px, #f8f2e4 2px) -3.5px -3.5px / 7px 7px;
+      pointer-events: none;
+    }
+    .env-stamp-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      background: linear-gradient(160deg, #9aae95 0%, #7f9479 100%);
+      box-shadow: inset 0 0 0 2px #f8f2e4, 0 1px 2px rgba(60, 40, 20, 0.3);
+    }
+    .env-stamp-inner svg { width: 24px; height: 24px; }
+    .env-stamp-val { font: 700 7px/1 'Prompt', sans-serif; color: #f8f2e4; letter-spacing: 0.08em; }
+    .env-postmark { position: absolute; right: calc(6% + 6px); bottom: 19%; z-index: 5; width: 96px; height: 48px; opacity: 0.6; transform: rotate(-9deg); pointer-events: none; }
+
+    .env-note {
+      margin-top: 2rem;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      line-height: 1.8;
+      text-align: center;
+      color: rgba(241, 223, 191, 0.65);
+      animation: softBreath 3s ease-in-out infinite;
+    }
+
+    /* =========================================================
+       8. กระดาษจดหมาย
+       ========================================================= */
+    .letter-sheet {
+      position: relative;
+      isolation: isolate;
+      width: min(92vw, 520px);
+      max-height: calc(100vh - 6rem);
+      max-height: calc(100dvh - 6rem);
+      display: flex;
+      flex-direction: column;
+      border-radius: 4px;
+      background:
+        var(--grain),
+        radial-gradient(ellipse at 15% 0%, rgba(255, 255, 255, 0.8), transparent 55%),
+        linear-gradient(175deg, #fdf9f0 0%, #f5ecd8 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 3px 8px rgba(0, 0, 0, 0.3);
+      opacity: 0;
+    }
+    .letter-sheet.is-hidden { display: none; }
+    /* [PERF] เงาใหญ่อยู่ในชั้นแยก ปิดไว้ระหว่างกระดาษขยาย แล้วค่อย ๆ ใส่กลับ */
+    .letter-sheet::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7), 0 6px 18px rgba(0, 0, 0, 0.35);
+      opacity: 1;
+      transition: opacity 0.8s ease;
+      pointer-events: none;
+    }
+    .letter-sheet.morphing::after { opacity: 0; transition: none; }
+    .letter-sheet::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      border-radius: inherit;
+      background:
+        linear-gradient(to bottom, transparent 33.1%, rgba(120, 90, 50, 0.09) 33.3%, rgba(255, 255, 255, 0.55) 33.55%, transparent 33.9%),
+        linear-gradient(to bottom, transparent 66.4%, rgba(120, 90, 50, 0.09) 66.6%, rgba(255, 255, 255, 0.55) 66.85%, transparent 67.2%);
+    }
+
+    /* [FIX] ไม่ใช้ scroll-behavior: smooth แล้ว ระบบเลื่อนเองแบบมีตัวควบคุมเดียว */
+    .letter-scroll {
+      position: relative;
+      overflow-y: auto;
+      padding: 1.6rem 1.5rem;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .letter-scroll::-webkit-scrollbar { width: 6px; }
+    .letter-scroll::-webkit-scrollbar-thumb { background: rgba(146, 118, 84, 0.35); border-radius: 9999px; }
+
+    .letter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid rgba(168, 138, 85, 0.35);
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+      font-size: 0.66rem;
+      letter-spacing: 0.38em;
+      line-height: 1.6;
+      color: #a88a55;
+    }
+
+    /* ข้อความตรงเส้น: ถ้าอยากเลื่อนเส้น ปรับ --rule-y */
+    .letter-lines {
+      --line: 2.3rem;
+      --rule-y: calc(50% + 0.58em);
+      --rule: rgba(140, 112, 78, 0.32);
+      --margin: rgba(196, 120, 135, 0.42);
+      position: relative;
+      padding-left: 1.15rem;
+      font-family: 'Mali', 'Prompt', sans-serif;
+      font-size: 1.04rem;
+      line-height: var(--line);
+      color: #3a2e22;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      min-height: calc(var(--line) * 8);
+      background-image:
+        linear-gradient(to right, transparent 0.4rem, var(--margin) 0.4rem, var(--margin) calc(0.4rem + 1px), transparent calc(0.4rem + 1px)),
+        linear-gradient(to bottom, transparent var(--rule-y), var(--rule) var(--rule-y), var(--rule) calc(var(--rule-y) + 1px), transparent calc(var(--rule-y) + 1px));
+      background-size: 100% 100%, 100% var(--line);
+      background-repeat: no-repeat, repeat-y;
+    }
+    @media (max-width: 400px) {
+      .letter-lines { --line: 2.15rem; font-size: 0.97rem; }
+      .letter-scroll { padding: 1.4rem 1.1rem; }
+    }
+
+    /* [FIX] ข้อความทั้งฉบับวางไว้ก่อนแบบมองไม่เห็น แล้วค่อย ๆ ปรากฏทีละตัว บรรทัดจึงไม่กระโดด */
+    .letter-lines .lc { position: relative; line-height: 0; opacity: 0; }
+    .letter-lines .lc.on { opacity: 1; animation: inkIn 0.9s ease both; }
+    @keyframes inkIn {
+      from { opacity: 0; text-shadow: 0 0 8px rgba(138, 106, 63, 0.7); }
+      to { opacity: 1; text-shadow: 0 0 0 rgba(138, 106, 63, 0); }
+    }
+    /* เคอร์เซอร์ลอยอยู่ข้างตัวอักษรล่าสุด ไม่กินที่ในบรรทัด */
+    .letter-lines .lc.pen::after {
+      content: '';
+      position: absolute;
+      left: 100%;
+      top: 50%;
+      width: 2px;
+      height: 1.1em;
+      margin: -0.55em 0 0 1px;
+      background: #8a6a3f;
+      animation: caretBlink 1s steps(1) infinite;
+    }
+    @keyframes caretBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    .letter-photo {
+      position: relative;
+      margin: 2.2rem auto 0.5rem;
+      width: min(62%, 240px);
+      background: #ffffff;
+      padding: 10px 10px 6px;
+      box-shadow: 0 14px 28px rgba(60, 40, 20, 0.25), 0 2px 4px rgba(60, 40, 20, 0.15);
+      opacity: 0;
+      filter: blur(8px) sepia(0.35);
+      transform: rotate(-2.5deg) translateY(16px) scale(0.97);
+      transition-property: opacity, transform, filter;
+      transition-duration: 2.5s;
+      transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .letter-photo::before {
+      content: '';
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      width: 82px;
+      height: 22px;
+      transform: translateX(-50%) rotate(3deg);
+      background: rgba(226, 208, 172, 0.78);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+    .letter-photo.before { margin: 1rem auto 1.6rem; }
+    .letter-photo.show { opacity: 1; filter: blur(0) sepia(0); transform: rotate(-2.5deg); }
+    .letter-photo.settled { filter: none; transition: none; } /* [PERF] เอาตัวกรองออกเมื่อรูปชัดแล้ว */
+    .letter-photo img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #eee6d6; }
+    .letter-photo-cap { margin-top: 6px; text-align: center; font-family: 'Mali', 'Prompt', sans-serif; font-size: 0.85rem; line-height: 1.9; color: #5b4630; }
+
+    .letter-actions {
+      display: none;
+      margin-top: 1.6rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(146, 118, 84, 0.25);
+      gap: 0.6rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .letter-actions.show { display: flex; animation: fadeUpSoft 0.9s ease both; }
+    @keyframes fadeUpSoft { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .letter-btn {
+      padding: 0.5rem 1.1rem;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      line-height: 1.7;
+      color: #5b4630;
+      background: rgba(214, 190, 150, 0.35);
+      border: 1px solid rgba(146, 118, 84, 0.35);
+      border-radius: 9999px;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .letter-btn:hover { background: rgba(214, 190, 150, 0.55); }
+    .letter-btn:active { transform: scale(0.96); }
+
+    /* =========================================================
+       9. หน้า Admin
+       ========================================================= */
+    .admin-screen { position: relative; z-index: 20; width: 100%; max-width: 42rem; margin: 0 auto; padding: calc(4rem + var(--safe-top)) 1rem 3.5rem; font-family: 'Prompt', sans-serif; }
+    .adm-panel { background: rgba(12, 10, 9, 0.92); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 1.5rem; padding: 1.25rem; box-shadow: 0 18px 45px rgba(0, 0, 0, 0.8); }
+    .adm-top { display: flex; flex-direction: column; gap: 0.75rem; padding-bottom: 1rem; margin-bottom: 1.5rem; border-bottom: 1px solid #292524; }
+    .adm-tag { display: inline-block; padding: 0.125rem 0.75rem; margin-bottom: 0.25rem; font-size: 0.75rem; font-weight: 600; color: #451a03; background: #fcd34d; border-radius: 9999px; }
+    .adm-title { font-size: 1.25rem; font-weight: 600; line-height: 1.6; color: #fef3c7; }
+    .adm-top-actions { display: flex; flex-direction: column; gap: 0.5rem; }
+    .adm-btn { padding: 0.625rem 1rem; font-size: 0.875rem; font-weight: 600; line-height: 1.6; border-radius: 1rem; white-space: nowrap; transition: background 0.2s ease, transform 0.15s ease; }
+    .adm-btn:active { transform: scale(0.95); }
+    .adm-btn-dark { color: #fde68a; background: #292524; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .adm-btn-dark:hover { background: #44403c; }
+    .adm-btn-gold { color: #0c0a09; background: linear-gradient(90deg, #fcd34d, #eab308); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3); }
+    .adm-toast { margin-bottom: 1.25rem; padding: 0.75rem 1rem; font-size: 0.875rem; font-weight: 600; text-align: center; color: #6ee7b7; background: rgba(2, 44, 34, 0.6); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 1rem; }
+    .adm-sections { display: grid; gap: 1.5rem; }
+    .adm-card { background: #0f0d0b; border: 1px solid rgba(212, 175, 55, 0.18); border-radius: 1rem; padding: 1rem 1.1rem; }
+    .adm-card > * + * { margin-top: 0.75rem; }
+    .adm-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .adm-h { font-weight: 600; font-size: 1rem; line-height: 1.7; color: #fcd34d; }
+    .adm-label { display: block; font-size: 0.72rem; line-height: 1.7; color: rgba(245, 239, 224, 0.72); margin-bottom: 0.25rem; }
+    .adm-input {
+      width: 100%;
+      padding: 0.5rem 0.8rem;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: #f5efe0;
+      background: #1a1714;
+      border: 1px solid #3a332b;
+      border-radius: 0.7rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .adm-input:focus { border-color: #d9b44a; }
+    textarea.adm-input { resize: vertical; min-height: 11rem; line-height: 1.9; }
+    select.adm-input option { background: #1a1714; }
+    @media (pointer: coarse) { .adm-input { font-size: 16px; } } /* [FIX] กัน iPhone/iPad ซูมเองตอนแตะ */
+    .adm-gap-top { margin-top: 0.5rem; }
+    .adm-hint { font-size: 0.68rem; line-height: 1.7; color: #8a8178; }
+    .grid-2, .grid-3 { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+    .chips-3 { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+    .chips-2x2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.375rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+    .adm-gif-row { display: flex; align-items: center; gap: 0.75rem; }
+    .adm-gif-row > div { flex: 1; min-width: 0; }
+    .adm-thumb { width: 3.5rem; height: 3.5rem; flex-shrink: 0; border-radius: 0.75rem; object-fit: cover; background: #1c1917; border: 1px solid #44403c; }
+    .adm-chip {
+      text-align: left;
+      padding: 0.55rem 0.75rem;
+      border-radius: 0.75rem;
+      background: #1a1714;
+      border: 2px solid #2f2923;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.6;
+      color: #fcd34d;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .adm-chip:hover { border-color: rgba(217, 180, 74, 0.6); }
+    .adm-chip small { display: block; font-weight: 400; color: #a8a29e; font-size: 0.68rem; margin-top: 2px; }
+    .adm-preset { display: flex; flex-direction: column; align-items: center; padding: 0.375rem; overflow: hidden; }
+    .adm-preset img { width: 100%; height: 3.5rem; object-fit: cover; border-radius: 0.5rem; margin-bottom: 0.25rem; }
+    .adm-preset span { width: 100%; font-size: 11px; font-weight: 600; color: #d6d3d1; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .adm-test {
+      padding: 0.35rem 0.85rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.6;
+      color: #1c1408;
+      background: #fcd34d;
+      border-radius: 9999px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .adm-test:hover { background: #fde68a; }
+    .adm-test:active { transform: scale(0.95); }
+    .admin-choice-active { border-color: #d9b44a !important; background: rgba(217, 180, 74, 0.12) !important; box-shadow: 0 4px 14px rgba(212, 175, 55, 0.15); }
+    .adm-footer { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 0.75rem; border-top: 1px solid #292524; }
+    .adm-btn-reset { width: 100%; padding: 0.75rem 1.25rem; font-size: 0.875rem; font-weight: 600; color: #d6d3d1; background: #292524; border-radius: 1rem; transition: background 0.2s ease, transform 0.15s ease; }
+    .adm-btn-reset:hover { background: #44403c; }
+    .adm-btn-save { width: 100%; padding: 0.75rem 1.75rem; font-size: 1rem; font-weight: 600; color: #0c0a09; background: linear-gradient(90deg, #fcd34d, #fbbf24, #eab308); border-radius: 1rem; box-shadow: 0 8px 20px rgba(245, 184, 0, 0.3); transition: transform 0.15s ease; }
+    .adm-btn-reset:active, .adm-btn-save:active { transform: scale(0.95); }
+
+    /* =========================================================
+       10. จอกว้าง (แทน sm: / md: ของ Tailwind)
+       ========================================================= */
+    @media (min-width: 640px) {
+      .floating-btn { font-size: 0.875rem; }
+      .lux-title { font-size: 2.6rem; }
+      .story-line-wrap { min-height: 12rem; }
+      .story-line { font-size: 2.25rem; }
+      .story-btn { padding: 1rem 2.25rem; font-size: 1.125rem; }
+      .xmas-top { padding-top: calc(4rem + var(--safe-top)); }
+      .xmas-badge { font-size: 0.875rem; }
+      .xmas-status { font-size: 1rem; }
+      .xmas-bottom { padding-bottom: calc(2.5rem + var(--safe-bottom)); }
+      .prelude-hint { font-size: 1rem; }
+      .q-head { margin-bottom: 1.5rem; }
+      .q-title { font-size: 2.25rem; }
+      .q-media { margin-bottom: 1.75rem; }
+      .q-frame { width: 16rem; height: 16rem; }
+      .tease-caption { font-size: 1rem; }
+      .q-yes { padding: 1rem 2.25rem; font-size: 1.25rem; }
+      .q-no { padding: 1rem 1.75rem; font-size: 1.125rem; }
+      .q-emoji { width: 5rem; height: 5rem; font-size: 2.25rem; }
+      .admin-screen { padding-top: calc(5rem + var(--safe-top)); }
+      .adm-panel { padding: 1.75rem; }
+      .adm-top { flex-direction: row; align-items: center; justify-content: space-between; }
+      .adm-title { font-size: 1.5rem; }
+      .adm-top-actions { flex-direction: row; }
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3, .chips-3 { grid-template-columns: repeat(3, 1fr); }
+      .span-2 { grid-column: span 2; }
+      .adm-footer { flex-direction: row; }
+      .adm-btn-reset, .adm-btn-save { width: auto; }
+    }
+    @media (min-width: 768px) {
+      .q-title { font-size: 3rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-gentle-bounce, .animate-heartbeat, .animate-spin-slow, .lux-gold-text,
+      .sunflower-halo, .sunflower-svg, .lux-enter, .story-star, .story-sparkle,
+      .prelude-hint, .env-float, .env-note, .sound-hint {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body data-theme="lux">
+
+  <button id="switch-user-btn" type="button" aria-label="เปลี่ยนบัญชีผู้ใช้" class="floating-btn fb-left hidden">
+    <span>👤</span>
+    <span id="current-role-label">สลับผู้ใช้</span>
+  </button>
+
+  <button id="music-toggle-btn" type="button" aria-label="เปิดหรือปิดเพลงประกอบ" class="floating-btn fb-right hidden">
+    <span id="music-icon">🎵</span>
+    <span id="music-label">เปิดเพลง</span>
+  </button>
+
+  <button id="audio-resume-hint" type="button" class="audio-hint" aria-live="polite">🔈 แตะเพื่อเปิดเสียงต่อ</button>
+
+  <!-- =========================================================
+       หน้า Login
+       ========================================================= -->
+  <section id="login-screen" class="screen login-screen lux-bg" style="opacity: 1;">
+    <div id="login-card" class="lux-card lux-enter">
+      <span class="lux-divider lux-card-topline"></span>
+
+      <div class="sf-wrap">
+        <div class="sunflower-halo"></div>
+        <svg class="sunflower-svg" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="sf-petal-gold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff1b0" />
+              <stop offset="45%" stop-color="#f5b800" />
+              <stop offset="100%" stop-color="#a86b0c" />
+            </linearGradient>
+            <linearGradient id="sf-petal-deep" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f6c945" />
+              <stop offset="60%" stop-color="#c98a06" />
+              <stop offset="100%" stop-color="#6e4205" />
+            </linearGradient>
+            <radialGradient id="sf-center" cx="45%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#7a4a22" />
+              <stop offset="60%" stop-color="#3d2211" />
+              <stop offset="100%" stop-color="#1a0d05" />
+            </radialGradient>
+            <pattern id="sf-seeds" width="3.6" height="3.6" patternUnits="userSpaceOnUse">
+              <circle cx="1.8" cy="1.8" r="0.65" fill="#e0b25a" opacity="0.5" />
+            </pattern>
+            <path id="sf-petal" d="M60 60 C 53.5 46, 54.5 24, 60 9 C 65.5 24, 66.5 46, 60 60 Z" />
+            <path id="sf-petal-inner" d="M60 60 C 55 48, 56 31, 60 18 C 64 31, 65 48, 60 60 Z" />
+          </defs>
+          <g fill="url(#sf-petal-deep)">
+            <use href="#sf-petal-inner" transform="rotate(15 60 60)" />
+            <use href="#sf-petal-inner" transform="rotate(45 60 60)" />
+            <use href="#sf-petal-inner" transform="rotate(75 60 60)" />
+            <use href="#sf-petal-inner" transform="rotate(105 60 60)" />
+            <use href="#sf-petal-inner" transform="rotate(135 60 60)" />
+            <use href="#sf-petal-inner" transform="rotate(165 60 60)" />
+            <use href="#sf-petal-inner" transform="rotate(195 60 60)" />
+            <use href="#sf-petal-inner" transform="rotate(225 60 60)" />
+            <use href="#sf-petal-inner" transform="rotate(255 60 60)" />
+            <use href="#sf-petal-inner" transform="rotate(285 60 60)" />
+            <use href="#sf-petal-inner" transform="rotate(315 60 60)" />
+            <use href="#sf-petal-inner" transform="rotate(345 60 60)" />
+          </g>
+          <g fill="url(#sf-petal-gold)">
+            <use href="#sf-petal" transform="rotate(0 60 60)" />
+            <use href="#sf-petal" transform="rotate(30 60 60)" />
+            <use href="#sf-petal" transform="rotate(60 60 60)" />
+            <use href="#sf-petal" transform="rotate(90 60 60)" />
+            <use href="#sf-petal" transform="rotate(120 60 60)" />
+            <use href="#sf-petal" transform="rotate(150 60 60)" />
+            <use href="#sf-petal" transform="rotate(180 60 60)" />
+            <use href="#sf-petal" transform="rotate(210 60 60)" />
+            <use href="#sf-petal" transform="rotate(240 60 60)" />
+            <use href="#sf-petal" transform="rotate(270 60 60)" />
+            <use href="#sf-petal" transform="rotate(300 60 60)" />
+            <use href="#sf-petal" transform="rotate(330 60 60)" />
+          </g>
+          <circle cx="60" cy="60" r="19" fill="url(#sf-center)" />
+          <circle cx="60" cy="60" r="19" fill="url(#sf-seeds)" />
+          <circle cx="60" cy="60" r="19" fill="none" stroke="#d9a94e" stroke-opacity="0.45" stroke-width="0.9" />
+          <circle cx="60" cy="60" r="12.5" fill="none" stroke="#d9a94e" stroke-opacity="0.18" stroke-width="0.6" />
+        </svg>
+      </div>
+
+      <p class="lux-kicker lux-serif">PRIVATE COLLECTION</p>
+      <h1 class="lux-title lux-serif lux-gold-text">Maison Soleil</h1>
+      <p class="lux-sub lux-thai">พื้นที่ส่วนตัว เฉพาะผู้ได้รับเชิญ</p>
+
+      <div class="lux-sep">
+        <span class="lux-divider"></span>
+        <span class="lux-sep-star">✦</span>
+        <span class="lux-divider"></span>
+      </div>
+
+      <form id="login-form" class="login-form" autocomplete="off">
+        <div>
+          <label for="login-username" class="lux-label lux-thai">MEMBER ID · รหัสสมาชิก</label>
+          <input id="login-username" type="text" placeholder="กรอกรหัสสมาชิก" required autocapitalize="off" autocorrect="off" spellcheck="false" class="lux-input lux-thai" />
+        </div>
+        <p id="login-error" class="login-error lux-thai hidden">รหัสสมาชิกไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง</p>
+        <button type="submit" class="lux-btn lux-thai">เข้าสู่ระบบ</button>
+      </form>
+
+      <!-- คำใบ้รหัส (ลบได้ ถ้าจะบอกรหัสแฟนเอง) -->
+      <p id="login-invite-hint" class="login-hint lux-thai">รหัสเชิญ: <span>user</span></p>
+      <p class="login-foot lux-serif">MEMBERS ONLY · BY INVITATION</p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ข้อความเปิดเรื่อง
+       ========================================================= -->
+  <section id="intro-screen" class="screen story-screen story-night-bg hidden">
+    <div id="intro-stars" class="stars-layer"></div>
+    <div class="story-wrap">
+      <span class="story-sparkle gold">✦</span>
+      <div class="story-line-wrap">
+        <p id="intro-line" class="story-line"><span id="intro-text" class="story-text"></span></p>
+        <div id="intro-next-wrapper" class="story-next reveal">
+          <button id="intro-continue-btn" type="button" class="story-btn">กดเพื่อฟังต่อ 🎄</button>
+        </div>
+      </div>
+      <div id="intro-dots" class="story-dots"></div>
+    </div>
+    <p id="intro-sound-hint" class="sound-hint">🔊 เปิดเสียงด้วยนะ</p>
+  </section>
+
+  <!-- จอมืด -->
+  <section id="prelude-screen" class="screen prelude-screen hidden">
+    <p id="prelude-hint" class="prelude-hint hidden"></p>
+  </section>
+
+  <!-- =========================================================
+       ต้นคริสต์มาส
+       ========================================================= -->
+  <section id="christmas-screen" class="screen xmas-screen hidden">
+    <canvas id="christmas-canvas"></canvas>
+    <div class="xmas-top">
+      <span id="xmas-badge-text" class="xmas-badge" data-tone="emerald">MERRY CHRISTMAS • 0101 ✨</span>
+      <p id="xmas-status-text" class="xmas-status">กำลังเรียงรหัส 1 และ 0 เป็นต้นคริสต์มาส...</p>
+    </div>
+    <div id="xmas-next-wrapper" class="xmas-bottom reveal">
+      <p class="xmas-tip">ปัดซ้าย-ขวาหมุนดูต้นไม้ หรือแตะหน้าจอให้กวางกระโดดได้นะ 🦌🎅</p>
+      <button id="xmas-continue-btn" type="button" class="story-btn">ยังไม่จบนะ 🎁</button>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       ข้อความก่อนถาม
+       ========================================================= -->
+  <section id="bridge-screen" class="screen story-screen story-night-bg-rose hidden">
+    <div id="bridge-stars" class="stars-layer"></div>
+    <div class="story-wrap">
+      <span class="story-sparkle rose">♡</span>
+      <div class="story-line-wrap">
+        <p id="bridge-line" class="story-line"><span id="bridge-text" class="story-text story-text-rose"></span></p>
+        <div id="bridge-next-wrapper" class="story-next reveal">
+          <button id="bridge-continue-btn" type="button" class="story-btn">ถามเลยนะ... 💌</button>
+        </div>
+      </div>
+      <div id="bridge-dots" class="story-dots"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       หน้าคำถาม
+       ========================================================= -->
+  <section id="question-screen" class="screen q-screen hidden">
+    <div id="question-stars" class="stars-layer"></div>
+    <div class="q-wrap">
+      <div class="q-head">
+        <span class="q-badge">คำถามเดียวของปีนี้ ✦</span>
+        <h1 id="question-title" class="q-title">เป็นแฟนกันไหม <span class="animate-heartbeat">💖</span></h1>
+      </div>
+      <div class="q-media animate-gentle-bounce">
+        <div class="q-frame">
+          <img id="question-gif" src="https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif" alt="ภาพ GIF หน้าคำถาม" decoding="async"
+            onerror="this.onerror=null; this.src='https://placehold.co/400x400/1a0f15/f3cfdc?text=%F0%9F%A5%BA';" />
+        </div>
+        <div class="q-pleading">🥺</div>
+      </div>
+      <p id="tease-caption" class="tease-caption">อ้าว! ปุ่มตกใจหนีไปหมดแล้ว 🤭</p>
+      <div id="buttons-wrapper" class="q-buttons">
+        <button id="yes-btn" type="button" class="q-btn q-yes">เป็น 💖</button>
+        <button id="no-btn" type="button" class="q-btn q-no no-btn-transition">ไม่เป็น</button>
+        <button id="laugh-emoji-btn" type="button" aria-label="ปุ่มไปต่อ" class="q-emoji laugh-emoji-transition hidden" style="transform: scale(0.18); opacity: 0;">😂</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       หน้าซองจดหมาย
+       ========================================================= -->
+  <section id="success-screen" class="screen letter-screen hidden">
+    <div id="success-stars" class="stars-layer"></div>
+
+    <div class="letter-stack">
+      <div id="env-stage" class="env-stage">
+        <div class="env-float">
+          <div id="envelope" class="envelope" role="button" tabindex="0" aria-label="เปิดซองจดหมาย">
+            <div class="env-back"></div>
+            <div id="env-paper" class="env-paper"></div>
+
+            <div class="env-flap">
+              <div class="env-flap-face env-flap-back"></div>
+              <div class="env-flap-face">
+                <div class="env-flap-shade"></div>
+                <div class="env-flap-front"></div>
+                <div class="env-seal">✦</div>
+              </div>
+            </div>
+
+            <div class="env-pockets">
+              <div class="env-shade-l"></div>
+              <div class="env-shade-r"></div>
+              <div class="env-side-l"></div>
+              <div class="env-side-r"></div>
+              <div class="env-shade-b"></div>
+              <div class="env-bottom"></div>
+            </div>
+
+            <div class="env-label">
+              <p id="env-title" class="env-title">ถึง: คุณ</p>
+              <p class="env-sub">โปรดเปิดด้วยตนเอง</p>
+            </div>
+
+            <div class="env-stamp">
+              <div class="env-stamp-inner">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <g fill="#f3d27a">
+                    <ellipse cx="12" cy="5" rx="2.1" ry="3.4" />
+                    <ellipse cx="12" cy="19" rx="2.1" ry="3.4" />
+                    <ellipse cx="5" cy="12" rx="3.4" ry="2.1" />
+                    <ellipse cx="19" cy="12" rx="3.4" ry="2.1" />
+                    <ellipse cx="7" cy="7" rx="2" ry="3.2" transform="rotate(-45 7 7)" />
+                    <ellipse cx="17" cy="17" rx="2" ry="3.2" transform="rotate(-45 17 17)" />
+                    <ellipse cx="17" cy="7" rx="2" ry="3.2" transform="rotate(45 17 7)" />
+                    <ellipse cx="7" cy="17" rx="2" ry="3.2" transform="rotate(45 7 17)" />
+                  </g>
+                  <circle cx="12" cy="12" r="3.6" fill="#6b4a2b" />
+                </svg>
+                <span class="env-stamp-val">฿5</span>
+              </div>
+            </div>
+
+            <svg class="env-postmark" viewBox="0 0 96 48" aria-hidden="true">
+              <g fill="none" stroke="#4e3e2e" stroke-width="1.2">
+                <circle cx="22" cy="24" r="19" />
+                <circle cx="22" cy="24" r="14.5" stroke-width="0.6" />
+                <path d="M44 15 q6 -4 12 0 t12 0 t12 0 t12 0" />
+                <path d="M44 24 q6 -4 12 0 t12 0 t12 0 t12 0" />
+                <path d="M44 33 q6 -4 12 0 t12 0 t12 0 t12 0" />
+              </g>
+              <text x="22" y="26.5" text-anchor="middle" font-family="Prompt, sans-serif" font-size="7" font-weight="600" fill="#4e3e2e">24 ธ.ค.</text>
+            </svg>
+          </div>
+        </div>
+        <p id="env-note" class="env-note">แตะที่ซองเพื่อเปิด</p>
+      </div>
+
+      <div id="letter-sheet" class="letter-sheet is-hidden">
+        <div id="letter-scroll" class="letter-scroll">
+          <div class="letter-head"><span>MAISON SOLEIL</span><span>✦</span></div>
+          <div id="letter-lines" class="letter-lines"></div>
+
+          <div id="letter-photo" class="letter-photo">
+            <img id="letter-gif" src="" alt="รูปความทรงจำ" decoding="async"
+              onerror="this.onerror=null; this.src='https://placehold.co/400x400/eee6d6/8a6a3f?text=Our+Memory';" />
+            <p id="letter-gif-caption" class="letter-photo-cap">ความทรงจำของเรา</p>
+          </div>
+
+          <div id="letter-actions" class="letter-actions">
+            <button id="letter-replay-btn" type="button" class="letter-btn">อ่านอีกครั้ง ↺</button>
+            <button id="letter-restart-btn" type="button" class="letter-btn">เริ่มใหม่ตั้งแต่ต้น</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       หน้า ADMIN
+       ========================================================= -->
+  <section id="admin-screen" class="admin-screen hidden">
+    <div class="adm-panel">
+      <div class="adm-top">
+        <div>
+          <span class="adm-tag">ADMIN CONTROL PANEL 🛠️</span>
+          <h2 class="adm-title">ตั้งค่าเซอร์ไพรส์ทั้งหมด</h2>
+        </div>
+        <div class="adm-top-actions">
+          <button id="admin-copy-link-btn" type="button" class="adm-btn adm-btn-dark">คัดลอกลิงก์ส่งให้แฟน 🔗</button>
+          <button id="admin-preview-user-btn" type="button" class="adm-btn adm-btn-gold">บันทึก & เล่นตั้งแต่ต้น ▶</button>
+        </div>
+      </div>
+
+      <div id="admin-toast" class="adm-toast hidden">✅ บันทึกการตั้งค่าเรียบร้อยแล้ว!</div>
+
+      <div class="adm-sections">
+        <!-- 1 -->
+        <div class="adm-card">
+          <div class="adm-row">
+            <h3 class="adm-h">🌙 1. หน้าข้อความเปิดเรื่อง</h3>
+            <button id="admin-test-intro-music-btn" type="button" class="adm-test">▶️ ทดลองฟังเพลงหน้านี้</button>
+          </div>
+          <div><label class="adm-label">ข้อความช่วงที่ 1</label><input id="cfg-intro-text1" type="text" class="adm-input" /></div>
+          <div><label class="adm-label">ข้อความช่วงที่ 2</label><input id="cfg-intro-text2" type="text" class="adm-input" /></div>
+          <div><label class="adm-label">ข้อความช่วงที่ 3</label><input id="cfg-intro-text3" type="text" class="adm-input" /></div>
+          <p class="adm-hint">ช่องไหนเว้นว่างจะข้ามช่วงนั้น · ปุ่มไปต่อโผล่หลังแสดงครบทุกช่วง แล้วพาไปจอมืด</p>
+          <div class="grid-2">
+            <div>
+              <label class="adm-label">เวลาแสดงต่อช่วง</label>
+              <select id="cfg-intro-phase-sec" class="adm-input">
+                <option value="3">3 วินาที</option><option value="4">4 วินาที</option><option value="5">5 วินาที (แนะนำ)</option>
+                <option value="6">6 วินาที</option><option value="7">7 วินาที</option><option value="8">8 วินาที</option><option value="10">10 วินาที</option>
+              </select>
+            </div>
+            <div><label class="adm-label">ข้อความบนปุ่มไปต่อ</label><input id="cfg-intro-btn-text" type="text" class="adm-input" /></div>
+          </div>
+          <div>
+            <label class="adm-label">ข้อความเตือนเปิดเสียง (ขึ้นจาง ๆ ด้านล่างหน้านี้ · เว้นว่าง = ไม่แสดง)</label>
+            <input id="cfg-sound-hint" type="text" class="adm-input" />
+          </div>
+          <div>
+            <label class="adm-label">ทำนองเพลงหน้านี้</label>
+            <div class="chips-3">
+              <button type="button" data-intro-melody="intro-dream" class="intro-melody-card adm-chip">🌙 ฝันละมุน<small>อาร์เปโจช้า ๆ ชวนซึ้ง</small></button>
+              <button type="button" data-intro-melody="intro-canon" class="intro-melody-card adm-chip">🎻 Canon in D<small>เพลงคลาสสิกงานแต่ง</small></button>
+              <button type="button" data-intro-melody="intro-twinkle" class="intro-melody-card adm-chip">⭐ Twinkle Star<small>กล่องดนตรีน่ารัก</small></button>
+            </div>
+            <input id="cfg-intro-custom-mp3" type="url" placeholder="หรือวางลิงก์ไฟล์เพลง (.mp3) ของคุณเอง" class="adm-input adm-gap-top" />
+            <p class="adm-hint adm-gap-top">เคล็ดลับ iPhone: วางไฟล์ .mp3 ไว้โฟลเดอร์เดียวกับเว็บ แล้วใส่แค่ชื่อไฟล์ (เช่น intro.mp3) เพลงจะค่อย ๆ ดังขึ้นได้ทุกเครื่อง</p>
+          </div>
+        </div>
+
+        <!-- 2 -->
+        <div class="adm-card">
+          <h3 class="adm-h">🌑 2. จอมืด (ใช้เพลงเดียวกับหน้าคริสต์มาส)</h3>
+          <div class="grid-2">
+            <div>
+              <label class="adm-label">หน่วงจอมืดไว้กี่วินาที</label>
+              <select id="cfg-prelude-delay-sec" class="adm-input">
+                <option value="1">1 วินาที</option><option value="2">2 วินาที</option><option value="3">3 วินาที</option>
+                <option value="5">5 วินาที (แนะนำ)</option><option value="7">7 วินาที</option><option value="10">10 วินาที</option><option value="15">15 วินาที</option>
+              </select>
+            </div>
+            <div>
+              <label class="adm-label">ความเร็วตอนภาพค่อย ๆ ปรากฏ</label>
+              <select id="cfg-prelude-reveal-sec" class="adm-input">
+                <option value="1.5">เร็ว (1.5 วินาที)</option><option value="2.5">ปกติ (2.5 วินาที)</option>
+                <option value="4">ช้า ๆ (4 วินาที)</option><option value="6">ช้ามาก (6 วินาที)</option>
+              </select>
+            </div>
+          </div>
+          <div><label class="adm-label">ข้อความจาง ๆ บนจอมืด (เว้นว่าง = มืดสนิท)</label><input id="cfg-prelude-text" type="text" placeholder="เช่น หลับตาสักครู่นะ..." class="adm-input" /></div>
+        </div>
+
+        <!-- 3 -->
+        <div class="adm-card">
+          <div class="adm-row">
+            <h3 class="adm-h">🎄 3. หน้าต้นคริสต์มาส</h3>
+            <button id="admin-test-xmas-music-btn" type="button" class="adm-test">▶️ ทดลองฟังเพลงคริสต์มาส</button>
+          </div>
+          <div>
+            <label class="adm-label">ทำนองเพลงคริสต์มาส</label>
+            <div class="chips-3">
+              <button type="button" data-xmas-melody="xmas-wish" class="xmas-melody-card adm-chip">🎄 We Wish You<small>อบอุ่นคริสต์มาส</small></button>
+              <button type="button" data-xmas-melody="xmas-jingle" class="xmas-melody-card adm-chip">🔔 Jingle Bells<small>ร่าเริงสดใส</small></button>
+              <button type="button" data-xmas-melody="xmas-silent" class="xmas-melody-card adm-chip">✨ Silent Night<small>นุ่มนวลชวนฝัน</small></button>
+            </div>
+            <input id="cfg-xmas-custom-mp3" type="url" placeholder="หรือวางลิงก์ไฟล์เพลงคริสต์มาส (.mp3) ของคุณเอง" class="adm-input adm-gap-top" />
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="adm-label">โทนสีตัวเลข 1 และ 0</label>
+              <div class="chips-2x2">
+                <button type="button" data-xmas-theme="emerald" class="xmas-theme-card adm-chip">💚 เขียวมรกต</button>
+                <button type="button" data-xmas-theme="pink" class="xmas-theme-card adm-chip">💗 ชมพูหวาน</button>
+                <button type="button" data-xmas-theme="cyber" class="xmas-theme-card adm-chip">💙 ฟ้าไซเบอร์</button>
+                <button type="button" data-xmas-theme="gold" class="xmas-theme-card adm-chip">💛 ทองอร่าม</button>
+              </div>
+            </div>
+            <div>
+              <label class="adm-label">ความเร็วในการหมุนต้นไม้</label>
+              <select id="cfg-xmas-spin-speed" class="adm-input">
+                <option value="slow">หมุนช้า ๆ ละมุน</option><option value="normal">ความเร็วปกติ</option><option value="fast">หมุนเร็วคึกคัก</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div><label class="adm-label">ป้ายหัวข้อด้านบน</label><input id="cfg-xmas-badge" type="text" class="adm-input" /></div>
+            <div><label class="adm-label">ข้อความปุ่มไปหน้าถัดไป</label><input id="cfg-xmas-btn-text" type="text" class="adm-input" /></div>
+            <div><label class="adm-label">ข้อความจังหวะที่ 1</label><input id="cfg-xmas-step1" type="text" class="adm-input" /></div>
+            <div><label class="adm-label">ข้อความจังหวะที่ 2</label><input id="cfg-xmas-step2" type="text" class="adm-input" /></div>
+            <div class="span-2"><label class="adm-label">ข้อความจังหวะที่ 3</label><input id="cfg-xmas-step3" type="text" class="adm-input" /></div>
+          </div>
+        </div>
+
+        <!-- 4 -->
+        <div class="adm-card">
+          <div class="adm-row">
+            <h3 class="adm-h">💌 4. หน้าข้อความก่อนถาม</h3>
+            <button id="admin-test-bridge-music-btn" type="button" class="adm-test">▶️ ทดลองฟังเพลงหน้านี้</button>
+          </div>
+          <div><label class="adm-label">ข้อความช่วงที่ 1</label><input id="cfg-bridge-text1" type="text" class="adm-input" /></div>
+          <div><label class="adm-label">ข้อความช่วงที่ 2</label><input id="cfg-bridge-text2" type="text" class="adm-input" /></div>
+          <div><label class="adm-label">ข้อความช่วงที่ 3</label><input id="cfg-bridge-text3" type="text" class="adm-input" /></div>
+          <div class="grid-2">
+            <div>
+              <label class="adm-label">เวลาแสดงต่อช่วง</label>
+              <select id="cfg-bridge-phase-sec" class="adm-input">
+                <option value="3">3 วินาที</option><option value="4">4 วินาที</option><option value="5">5 วินาที (แนะนำ)</option>
+                <option value="6">6 วินาที</option><option value="7">7 วินาที</option><option value="8">8 วินาที</option><option value="10">10 วินาที</option>
+              </select>
+            </div>
+            <div><label class="adm-label">ข้อความบนปุ่มไปหน้าคำถาม</label><input id="cfg-bridge-btn-text" type="text" class="adm-input" /></div>
+          </div>
+          <div>
+            <label class="adm-label">ทำนองเพลงหน้านี้</label>
+            <div class="chips-3">
+              <button type="button" data-bridge-melody="intro-dream" class="bridge-melody-card adm-chip">🌙 ฝันละมุน</button>
+              <button type="button" data-bridge-melody="intro-canon" class="bridge-melody-card adm-chip">🎻 Canon in D</button>
+              <button type="button" data-bridge-melody="intro-twinkle" class="bridge-melody-card adm-chip">⭐ Twinkle Star</button>
+            </div>
+            <input id="cfg-bridge-custom-mp3" type="url" placeholder="หรือวางลิงก์ไฟล์เพลง (.mp3) ของคุณเอง" class="adm-input adm-gap-top" />
+          </div>
+        </div>
+
+        <!-- 5 -->
+        <div class="adm-card">
+          <div class="adm-row">
+            <h3 class="adm-h">💍 5. หน้าคำถามขอเป็นแฟน</h3>
+            <button id="admin-test-music-btn" type="button" class="adm-test">▶️ ทดลองฟังเพลง</button>
+          </div>
+          <div><label class="adm-label">คำถาม</label><input id="cfg-question-title" type="text" class="adm-input" /></div>
+          <div class="grid-2">
+            <div><label class="adm-label">ปุ่มตกลง (กดแล้วตกใจบินหนี)</label><input id="cfg-yes-btn" type="text" class="adm-input" /></div>
+            <div><label class="adm-label">ปุ่มปฏิเสธ (หนีทั่วจอ)</label><input id="cfg-no-btn" type="text" class="adm-input" /></div>
+            <div><label class="adm-label">ข้อความตอนปุ่ม "เป็น" ตกใจ</label><input id="cfg-yes-panic-text" type="text" class="adm-input" /></div>
+            <div><label class="adm-label">อิโมจิปุ่มไปต่อ</label><input id="cfg-laugh-emoji" type="text" class="adm-input" /></div>
+            <div class="span-2"><label class="adm-label">ข้อความแซวตอนอิโมจิโผล่</label><input id="cfg-emoji-hint-text" type="text" class="adm-input" /></div>
+          </div>
+          <div class="adm-gif-row">
+            <img id="preview-question-gif" src="" alt="ตัวอย่าง GIF หน้าคำถาม" class="adm-thumb" />
+            <div>
+              <label class="adm-label">GIF หน้าคำถาม</label>
+              <input id="input-question-gif" type="url" placeholder="วางลิงก์ .gif" class="adm-input" />
+            </div>
+          </div>
+          <div id="preset-question-gifs" class="grid-4"></div>
+          <div>
+            <label class="adm-label">เพลงหน้าคำถาม (เล่นต่อไปถึงหน้าจดหมาย)</label>
+            <div class="chips-3">
+              <button type="button" data-melody="musicbox-romantic" class="melody-card adm-chip">🎼 กล่องดนตรีโรแมนติก</button>
+              <button type="button" data-melody="cute-waltz" class="melody-card adm-chip">🎠 วอลทซ์หวานละมุน</button>
+              <button type="button" data-melody="happy-chime" class="melody-card adm-chip">✨ ทำนองสดใสน่ารัก</button>
+            </div>
+            <input id="cfg-custom-mp3" type="url" placeholder="หรือวางลิงก์ไฟล์เพลง (.mp3) ของคุณเอง" class="adm-input adm-gap-top" />
+          </div>
+        </div>
+
+        <!-- 6 -->
+        <div class="adm-card">
+          <div class="adm-row">
+            <h3 class="adm-h">✉️ 6. ซองจดหมายตอนจบ</h3>
+            <button id="admin-preview-letter-btn" type="button" class="adm-test">👀 ดูตัวอย่างจดหมาย</button>
+          </div>
+          <div class="grid-2">
+            <div><label class="adm-label">ข้อความบนซอง</label><input id="cfg-envelope-title" type="text" class="adm-input" /></div>
+            <div><label class="adm-label">ข้อความใต้ซอง (เว้นว่างได้)</label><input id="cfg-envelope-note" type="text" class="adm-input" /></div>
+          </div>
+          <div>
+            <label class="adm-label">ข้อความในจดหมาย (กด Enter เพื่อขึ้นบรรทัดใหม่ · เว้นบรรทัดว่างได้)</label>
+            <textarea id="cfg-letter-text" class="adm-input"></textarea>
+          </div>
+          <div class="grid-3">
+            <div>
+              <label class="adm-label">ความเร็วตัวอักษร</label>
+              <select id="cfg-letter-speed" class="adm-input">
+                <option value="150">ช้ามาก (ซึ้งสุด)</option><option value="110">ช้า</option><option value="85">ปกติ (แนะนำ)</option>
+                <option value="55">เร็ว</option><option value="30">เร็วมาก</option>
+              </select>
+            </div>
+            <div>
+              <label class="adm-label">หยุดตอนขึ้นบรรทัด / จบประโยค</label>
+              <select id="cfg-letter-pause" class="adm-input">
+                <option value="0">ไม่หยุด</option><option value="300">นิดเดียว (0.3 วินาที)</option><option value="600">พอดี (0.6 วินาที)</option>
+                <option value="1000">ลึกซึ้ง (1 วินาที)</option><option value="1500">ช้า ๆ (1.5 วินาที)</option>
+              </select>
+            </div>
+            <div>
+              <label class="adm-label">รอก่อนเริ่มเขียน</label>
+              <select id="cfg-letter-start-delay" class="adm-input">
+                <option value="0.5">0.5 วินาที</option><option value="1">1 วินาที</option><option value="2">2 วินาที</option><option value="3">3 วินาที</option>
+              </select>
+            </div>
+          </div>
+          <div class="adm-gif-row">
+            <img id="preview-letter-gif" src="" alt="ตัวอย่างรูปความทรงจำ" class="adm-thumb" />
+            <div>
+              <label class="adm-label">ลิงก์ GIF / รูปความทรงจำ (เว้นว่าง = ไม่แสดงรูป)</label>
+              <input id="cfg-letter-gif" type="url" placeholder="https://.../our-memory.gif" class="adm-input" />
+            </div>
+          </div>
+          <div><label class="adm-label">คำบรรยายใต้รูป (เว้นว่างได้)</label><input id="cfg-letter-gif-caption" type="text" class="adm-input" /></div>
+          <div class="grid-3">
+            <div>
+              <label class="adm-label">รูปโผล่ตอนไหน</label>
+              <select id="cfg-letter-gif-mode" class="adm-input">
+                <option value="after">หลังเขียนจบ (ท้ายจดหมาย)</option><option value="before">ก่อนเริ่มเขียน (หัวจดหมาย)</option>
+              </select>
+            </div>
+            <div>
+              <label class="adm-label">หน่วงก่อนรูปโผล่</label>
+              <select id="cfg-letter-gif-delay" class="adm-input">
+                <option value="0">ทันที</option><option value="1">1 วินาที</option><option value="2">2 วินาที</option><option value="3">3 วินาที</option><option value="5">5 วินาที</option>
+              </select>
+            </div>
+            <div>
+              <label class="adm-label">ความช้าตอนรูปค่อย ๆ ชัด</label>
+              <select id="cfg-letter-gif-fade" class="adm-input">
+                <option value="1.5">1.5 วินาที</option><option value="2.5">2.5 วินาที (แนะนำ)</option><option value="4">4 วินาที</option><option value="6">6 วินาที</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-footer">
+          <button id="admin-reset-btn" type="button" class="adm-btn-reset">รีเซ็ตเป็นค่าเริ่มต้น ↺</button>
+          <button id="admin-save-btn" type="button" class="adm-btn-save">บันทึกการตั้งค่า 💾</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       สคริปต์
+       ========================================================= -->
+  <script>
+    (function () {
+      // =========================================================
+      // 1. ค่าเริ่มต้น
+      // =========================================================
+      const STORAGE_KEY = 'love_xmas_app_config_v4';
+
+      const gifPresets = {
+        question: [
+          { label: 'แมวอ้อน', url: 'https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif' },
+          { label: 'หมีส่งใจ', url: 'https://media.giphy.com/media/c76IJLufpNwSULPk77/giphy.gif' },
+          { label: 'กระต่ายเขิน', url: 'https://media.giphy.com/media/26FLdmIp6wJr91JAI/giphy.gif' },
+          { label: 'หมาขอร้อง', url: 'https://media.giphy.com/media/I1nwVpCaB4k36/giphy.gif' }
+        ]
+      };
+
+      const defaultConfig = {
+        introText1: 'เค้าดีใจมากเลยนะที่เจอเบบี๋',
+        introText2: 'แล้วเบบี๋ล่ะดีใจไหมที่เจอเค้า?',
+        introText3: 'สุดท้ายนี้เค้าแค่อยากจะบอกเบบี๋ว่า',
+        introPhaseSec: 5,
+        introBtnText: 'กดเพื่อฟังต่อ 🎄',
+        introMelodyId: 'intro-dream',
+        introCustomMp3Url: '',
+        soundHintText: '🔊 เปิดเสียงด้วยนะ',
+
+        preludeDelaySec: 5,
+        preludeRevealSec: 2.5,
+        preludeText: '',
+
+        xmasMelodyId: 'xmas-wish',
+        xmasCustomMp3Url: '',
+        xmasTheme: 'emerald',
+        xmasSpinSpeed: 'normal',
+        xmasBadgeText: 'MERRY CHRISTMAS • 0101 ✨',
+        xmasStep1Text: 'กำลังเรียงรหัส 1 และ 0 เป็นต้นคริสต์มาส...',
+        xmasStep2Text: 'กำลังประดับไฟและของตกแต่งคริสต์มาส ✨',
+        xmasStep3Text: 'ซานต้ากับกวางเรนเดียร์มาส่งความสุขแล้ว! 🎅🦌🎄',
+        xmasBtnText: 'ยังไม่จบนะ 🎁',
+
+        bridgeText1: 'ปีนี้เค้าไม่ได้อยากได้ของขวัญอะไรเลยนะ',
+        bridgeText2: 'เพราะของขวัญที่ดีที่สุด คือการได้มีเบบี๋อยู่ข้าง ๆ',
+        bridgeText3: 'เพราะงั้น... เค้าเลยมีเรื่องสำคัญจะถามเบบี๋',
+        bridgePhaseSec: 5,
+        bridgeBtnText: 'ถามเลยนะ... 💌',
+        bridgeMelodyId: 'intro-canon',
+        bridgeCustomMp3Url: '',
+
+        questionGif: 'https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif',
+        questionTitle: 'เป็นแฟนกันไหม 💖',
+        yesBtnText: 'เป็น 💖',
+        noBtnText: 'ไม่เป็น',
+        yesPanicText: 'ว้ายย!! 😱',
+        laughEmoji: '😂',
+        emojiHintText: 'อ้าวปุ่มเป็นบินหนีไปแล้ว กดปุ่มนี้แทนสิ 😜',
+        melodyId: 'musicbox-romantic',
+        customMp3Url: '',
+
+        envelopeTitle: 'ถึง: คุณ',
+        envelopeNote: 'แตะที่ซองเพื่อเปิด',
+        letterText:
+          'ถึง เบบี๋\n\n' +
+          'ขอบคุณที่ตอบตกลงนะ\n' +
+          'จริง ๆ เค้าเตรียมเรื่องนี้มานานมาก ทั้งตื่นเต้นทั้งกลัว\n' +
+          'แต่ตอนนี้เค้าดีใจที่สุดเลย\n\n' +
+          'ต่อจากนี้ เรามาเก็บความทรงจำดี ๆ ด้วยกันเยอะ ๆ นะ\n' +
+          'วันไหนเหนื่อย ให้เค้าได้อยู่ข้าง ๆ\n' +
+          'วันไหนมีความสุข ให้เค้าได้ยิ้มไปด้วย\n\n' +
+          'รักนะ\n' +
+          'จาก เค้า',
+        letterSpeedMs: 85,
+        letterPauseMs: 600,
+        letterStartDelaySec: 1,
+        letterGifUrl: 'https://media.giphy.com/media/l4pTdcifPZLpDjL1e/giphy.gif',
+        letterGifCaption: 'ความทรงจำของเรา',
+        letterGifMode: 'after',
+        letterGifDelaySec: 1,
+        letterGifFadeSec: 2.5
+      };
+
+      let appConfig = { ...defaultConfig };
+      let currentRole = null;
+      let activeMusicMode = 'love'; // intro | xmas | bridge | love
+
+      // =========================================================
+      // 2. DOM
+      // =========================================================
+      const $ = (id) => document.getElementById(id);
+
+      const loginScreen = $('login-screen');
+      const loginForm = $('login-form');
+      const loginCard = $('login-card');
+      const loginUsernameInput = $('login-username');
+      const loginError = $('login-error');
+
+      const switchUserBtn = $('switch-user-btn');
+      const currentRoleLabel = $('current-role-label');
+      const musicToggleBtn = $('music-toggle-btn');
+      const musicIcon = $('music-icon');
+      const musicLabel = $('music-label');
+      const audioResumeHint = $('audio-resume-hint');
+      const introSoundHint = $('intro-sound-hint');
+
+      const preludeScreen = $('prelude-screen');
+      const preludeHint = $('prelude-hint');
+
+      const christmasScreen = $('christmas-screen');
+      const christmasCanvas = $('christmas-canvas');
+      const christmasCtx = christmasCanvas.getContext('2d');
+      const xmasBadgeText = $('xmas-badge-text');
+      const xmasStatusText = $('xmas-status-text');
+      const xmasNextWrapper = $('xmas-next-wrapper');
+      const xmasContinueBtn = $('xmas-continue-btn');
+
+      const questionScreen = $('question-screen');
+      const questionTitleEl = $('question-title');
+      const questionGifEl = $('question-gif');
+      const teaseCaption = $('tease-caption');
+      const yesBtn = $('yes-btn');
+      const noBtn = $('no-btn');
+      const laughEmojiBtn = $('laugh-emoji-btn');
+      const buttonsWrapper = $('buttons-wrapper');
+
+      const successScreen = $('success-screen');
+      const envStage = $('env-stage');
+      const envelopeEl = $('envelope');
+      const envPaper = $('env-paper');
+      const envTitleEl = $('env-title');
+      const envNoteEl = $('env-note');
+      const letterSheet = $('letter-sheet');
+      const letterScroll = $('letter-scroll');
+      const letterLines = $('letter-lines');
+      const letterPhoto = $('letter-photo');
+      const letterGif = $('letter-gif');
+      const letterGifCaption = $('letter-gif-caption');
+      const letterActions = $('letter-actions');
+      const letterReplayBtn = $('letter-replay-btn');
+
+      const adminScreen = $('admin-screen');
+
+      // =========================================================
+      // 3. ตัวช่วย
+      // =========================================================
+      function setTheme(name) {
+        document.body.dataset.theme = name;
+      }
+
+      function fillStars(el, count) {
+        if (!el) return;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < count; i++) {
+          const star = document.createElement('span');
+          const size = 1 + Math.random() * 2.2;
+          star.className = 'story-star';
+          star.style.width = `${size}px`;
+          star.style.height = `${size}px`;
+          star.style.left = `${Math.random() * 100}%`;
+          star.style.top = `${Math.random() * 100}%`;
+          star.style.animationDuration = `${2.5 + Math.random() * 4}s`;
+          star.style.animationDelay = `${-Math.random() * 5}s`;
+          frag.appendChild(star);
+        }
+        el.textContent = '';
+        el.appendChild(frag);
+      }
+
+      function clampNum(value, min, max, fallback) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function prefersReducedMotion() {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      }
+
+      function fadeInScreen(el) {
+        el.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            el.style.opacity = '1';
+          });
+        });
+      }
+
+      function hideScreen(el) {
+        el.classList.add('hidden');
+        el.style.opacity = '0';
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function getSafeViewport() {
+        const width = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+        const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        return { width, height };
+      }
+
+      function getRandomScreenCoord(btnW, btnH, avoidEls = []) {
+        const { width: vw, height: vh } = getSafeViewport();
+        const minX = 22;
+        const maxX = Math.max(minX, vw - btnW - 22);
+        const minY = 64;
+        const maxY = Math.max(minY, vh - btnH - 42);
+        const avoidRects = avoidEls
+          .filter((el) => el && el.style.display !== 'none' && !el.classList.contains('hidden'))
+          .map((el) => el.getBoundingClientRect())
+          .filter((r) => r.width > 0 && r.height > 0);
+        const pad = 14;
+        let x = minX;
+        let y = minY;
+        for (let attempt = 0; attempt < 15; attempt++) {
+          x = Math.round(minX + Math.random() * (maxX - minX));
+          y = Math.round(minY + Math.random() * (maxY - minY));
+          const overlaps = avoidRects.some((r) => x < r.right + pad && x + btnW > r.left - pad && y < r.bottom + pad && y + btnH > r.top - pad);
+          if (!overlaps) break;
+        }
+        return { x, y };
+      }
+
+      // [FIX] ตัวจับเวลาของหน้าต่าง ๆ รวมไว้ที่เดียว ยกเลิกทั้งหมดได้ตอนเปลี่ยนหน้า
+      let uiTimers = [];
+      function uiLater(ms, fn) {
+        const id = setTimeout(() => {
+          uiTimers = uiTimers.filter((t) => t !== id);
+          fn();
+        }, ms);
+        uiTimers.push(id);
+        return id;
+      }
+      function clearUiTimers() {
+        uiTimers.forEach((t) => clearTimeout(t));
+        uiTimers = [];
+      }
+
+      // =========================================================
+      // 4. ระบบเสียง (รองรับ iOS)
+      // =========================================================
+      const IS_IOS = /iP(hone|od|ad)/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const HAS_AUDIO_SESSION = !!(navigator.audioSession && 'type' in navigator.audioSession);
+      const HAS_WEB_AUDIO = !!(window.AudioContext || window.webkitAudioContext);
+      const MUSIC_VOLUME = 0.55;
+      const MUSIC_FADE_DURATION_MS = 3000;
+      const MUSIC_FADE_OUT_MS = 600;
+
+      let musicAudioCtx = null;
+      let masterMusicGain = null;
+      let isMusicPlaying = false;
+      let userMutedMusic = false;
+      let musicRequestId = 0;
+      let currentTrack = null;
+      let ctxPrimed = false;
+      let healthTimer = null;
+      let keepAliveEl = null;
+      let mediaSessionReady = false;
+      const trackCache = new Map();
+      const corsState = new Map(); // url → true / false / 'pending'
+
+      function setAudioSessionPlayback() {
+        if (!HAS_AUDIO_SESSION) return;
+        try {
+          if (navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+        } catch (e) {}
+      }
+
+      function isCtxRunning() {
+        return !!musicAudioCtx && musicAudioCtx.state === 'running';
+      }
+
+      function getSharedAudioCtx() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!musicAudioCtx) {
+          setAudioSessionPlayback();
+          try {
+            musicAudioCtx = new AudioCtx({ latencyHint: 'playback' });
+          } catch (e) {
+            musicAudioCtx = new AudioCtx();
+          }
+          musicAudioCtx.onstatechange = () => {
+            scheduleHealthCheck(musicAudioCtx.state === 'running' ? 150 : 700);
+          };
+        }
+        if (musicAudioCtx.state !== 'running' && musicAudioCtx.state !== 'closed' && !document.hidden) {
+          const p = musicAudioCtx.resume();
+          if (p && p.catch) p.catch(() => {});
+        }
+        return musicAudioCtx;
+      }
+
+      function primeAudioCtx(ctx) {
+        if (ctxPrimed || !ctx) return;
+        ctxPrimed = true;
+        try {
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch (e) {}
+      }
+
+      function makeSilentWavUrl() {
+        const rate = 8000;
+        const n = rate;
+        const buf = new ArrayBuffer(44 + n);
+        const v = new DataView(buf);
+        const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
+        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+        w(36, 'data'); v.setUint32(40, n, true);
+        for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+        return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+      }
+
+      // iOS รุ่นเก่า: เล่นเสียงเงียบค้างไว้ ให้ทำนองในตัวดังแม้เปิดสวิตช์โหมดเงียบ
+      function ensureKeepAlive(shouldPlay) {
+        if (!IS_IOS || HAS_AUDIO_SESSION) return;
+        if (shouldPlay) {
+          if (!keepAliveEl) {
+            keepAliveEl = new Audio();
+            keepAliveEl.loop = true;
+            keepAliveEl.setAttribute('x-webkit-airplay', 'deny');
+            keepAliveEl.src = makeSilentWavUrl();
+          }
+          if (keepAliveEl.paused) {
+            const p = keepAliveEl.play();
+            if (p && p.catch) p.catch(() => {});
+          }
+        } else if (keepAliveEl && !keepAliveEl.paused) {
+          keepAliveEl.pause();
+        }
+      }
+
+      function setupMediaSession() {
+        if (mediaSessionReady || !('mediaSession' in navigator)) return;
+        mediaSessionReady = true;
+        try {
+          if (window.MediaMetadata) {
+            navigator.mediaSession.metadata = new MediaMetadata({ title: 'Maison Soleil', artist: 'Private Collection', album: '' });
+          }
+        } catch (e) {}
+        const safeSet = (action, fn) => {
+          try { navigator.mediaSession.setActionHandler(action, fn); } catch (e) {}
+        };
+        safeSet('play', () => {
+          userMutedMusic = false;
+          if (isMusicPlaying) resumeCurrentMusic();
+          else startBackgroundMusic();
+        });
+        safeSet('pause', () => {
+          userMutedMusic = true;
+          stopBackgroundMusic();
+        });
+        ['seekbackward', 'seekforward', 'previoustrack', 'nexttrack'].forEach((a) => safeSet(a, null));
+      }
+
+      function updateMediaSessionState() {
+        try {
+          if ('mediaSession' in navigator) navigator.mediaSession.playbackState = isMusicPlaying ? 'playing' : 'paused';
+        } catch (e) {}
+      }
+
+      // ---------- [FIX] ตรวจล่วงหน้าว่าไฟล์ .mp3 เล่นแบบค่อย ๆ ดังขึ้นได้ไหม ----------
+      function isSameOrigin(url) {
+        try {
+          return new URL(url, location.href).origin === location.origin;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function probeCors(rawUrl) {
+        const url = String(rawUrl || '').trim();
+        if (!url || corsState.has(url)) return;
+        if (!HAS_WEB_AUDIO || location.protocol === 'file:') {
+          corsState.set(url, false);
+          return;
+        }
+        if (isSameOrigin(url)) {
+          corsState.set(url, true);
+          return;
+        }
+        if (!window.fetch) {
+          corsState.set(url, false);
+          return;
+        }
+        corsState.set(url, 'pending');
+        let absolute = url;
+        try { absolute = new URL(url, location.href).href; } catch (e) {}
+        fetch(absolute, { method: 'HEAD', mode: 'cors', cache: 'no-store' })
+          .then(() => corsState.set(url, true))
+          .catch(() => corsState.set(url, false));
+      }
+
+      function prefetchMusicChecks() {
+        [appConfig.introCustomMp3Url, appConfig.xmasCustomMp3Url, appConfig.bridgeCustomMp3Url, appConfig.customMp3Url].forEach(probeCors);
+      }
+
+      // ---------- ไฟล์ .mp3 ----------
+      function routeTrack(track) {
+        const ctx = getSharedAudioCtx();
+        if (!ctx || !ctx.createMediaElementSource) return;
+        try {
+          const source = ctx.createMediaElementSource(track.el);
+          const gain = ctx.createGain();
+          gain.gain.value = 0;
+          source.connect(gain);
+          gain.connect(ctx.destination);
+          track.gain = gain;
+          track.routed = true;
+        } catch (e) {
+          track.routed = false;
+        }
+      }
+
+      function createTrack(url, useCors) {
+        const el = new Audio();
+        el.loop = true;
+        el.preload = 'auto';
+        if (useCors) el.crossOrigin = 'anonymous';
+        el.src = url;
+        const track = { url, el, useCors, routed: false, gain: null, fadeToken: 0 };
+        if (useCors) routeTrack(track);
+        try { el.volume = track.routed ? 1 : 0; } catch (e) {}
+        return track;
+      }
+
+      function getTrack(url) {
+        let track = trackCache.get(url);
+        if (!track) {
+          // เล่นแบบค่อย ๆ ดังขึ้นเฉพาะไฟล์ที่ตรวจแล้วว่าได้ ไม่งั้นเล่นแบบธรรมดาตั้งแต่แรก (ไม่ต้องแตะจอซ้ำ)
+          track = createTrack(url, corsState.get(url) === true);
+          trackCache.set(url, track);
+        }
+        return track;
+      }
+
+      function downgradeTrack(track) {
+        try {
+          track.el.pause();
+          track.el.removeAttribute('src');
+          track.el.load();
+        } catch (e) {}
+        corsState.set(track.url, false);
+        const direct = createTrack(track.url, false);
+        trackCache.set(track.url, direct);
+        return direct;
+      }
+
+      function setTrackLevel(track, value, ms) {
+        track.fadeToken++;
+        const token = track.fadeToken;
+
+        if (track.routed && musicAudioCtx && track.gain) {
+          const g = track.gain.gain;
+          const now = musicAudioCtx.currentTime;
+          g.cancelScheduledValues(now);
+          g.setValueAtTime(g.value, now);
+          if (ms > 0) g.linearRampToValueAtTime(value, now + ms / 1000);
+          else g.setValueAtTime(value, now);
+          return token;
+        }
+
+        const el = track.el;
+        if (!ms) {
+          try { el.volume = value; } catch (e) {}
+          return token;
+        }
+        const from = el.volume;
+        const start = performance.now();
+        const step = (t) => {
+          if (token !== track.fadeToken) return;
+          const p = Math.min(1, (t - start) / ms);
+          try { el.volume = from + (value - from) * p; } catch (e) {}
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+        return token;
+      }
+
+      function fadeOutTrack(track, ms = MUSIC_FADE_OUT_MS) {
+        if (!track || track.el.paused) return;
+        const canFade = track.routed || !IS_IOS;
+        const token = setTrackLevel(track, 0, canFade ? ms : 0);
+        setTimeout(() => {
+          if (track.fadeToken === token) track.el.pause();
+        }, canFade ? ms + 40 : 0);
+      }
+
+      function fadeOutAllTracks(except) {
+        trackCache.forEach((t) => {
+          if (t !== except) fadeOutTrack(t);
+        });
+      }
+
+      function playTrack(track, melodyKey, requestId, allowRetry) {
+        currentTrack = track;
+        ensureKeepAlive(false);
+
+        if (!track.el.paused) {
+          setTrackLevel(track, MUSIC_VOLUME, 800);
+          return;
+        }
+
+        setTrackLevel(track, 0, 0);
+        let p;
+        try {
+          p = track.el.play();
+        } catch (e) {
+          p = Promise.reject(e);
+        }
+
+        if (!p || typeof p.then !== 'function') {
+          setTrackLevel(track, MUSIC_VOLUME, MUSIC_FADE_DURATION_MS);
+          return;
+        }
+
+        p.then(() => {
+          if (requestId !== musicRequestId || !isMusicPlaying || currentTrack !== track) {
+            track.el.pause();
+            return;
+          }
+          setTrackLevel(track, MUSIC_VOLUME, MUSIC_FADE_DURATION_MS);
+          scheduleHealthCheck(300);
+        }).catch((err) => {
+          if (requestId !== musicRequestId || !isMusicPlaying || currentTrack !== track) return;
+          const name = err && err.name;
+          if (name === 'AbortError') return;
+          if (name === 'NotAllowedError') {
+            scheduleHealthCheck(0);
+            return;
+          }
+          if (allowRetry && track.useCors) {
+            playTrack(downgradeTrack(track), melodyKey, requestId, false);
+            return;
+          }
+          currentTrack = null;
+          startBuiltInMelody(melodyKey);
+        });
+      }
+
+      // ---------- [FIX] ทำนองในตัว: จัดจังหวะด้วยนาฬิกาของระบบเสียง ----------
+      const builtInMelodies = {
+        'intro-dream': { stepMs: 560, notes: [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 0, 220.00, 261.63, 329.63, 392.00, 349.23, 329.63, 261.63, 0, 174.61, 220.00, 261.63, 329.63, 293.66, 261.63, 220.00, 0, 196.00, 246.94, 293.66, 349.23, 329.63, 293.66, 246.94, 0] },
+        'intro-canon': { stepMs: 620, notes: [739.99, 659.25, 587.33, 554.37, 493.88, 440.00, 493.88, 554.37, 587.33, 554.37, 493.88, 440.00, 392.00, 369.99, 392.00, 329.63, 293.66, 369.99, 440.00, 392.00, 369.99, 293.66, 369.99, 329.63, 293.66, 246.94, 293.66, 440.00, 392.00, 493.88, 440.00, 0] },
+        'intro-twinkle': { stepMs: 500, notes: [523.25, 523.25, 783.99, 783.99, 880.00, 880.00, 783.99, 0, 698.46, 698.46, 659.25, 659.25, 587.33, 587.33, 523.25, 0, 783.99, 783.99, 698.46, 698.46, 659.25, 659.25, 587.33, 0, 783.99, 783.99, 698.46, 698.46, 659.25, 659.25, 587.33, 0] },
+        'xmas-wish': { stepMs: 360, notes: [261.63, 349.23, 349.23, 392.00, 349.23, 329.63, 293.66, 293.66, 293.66, 392.00, 392.00, 440.00, 392.00, 349.23, 329.63, 261.63, 261.63, 440.00, 440.00, 466.16, 440.00, 392.00, 349.23, 293.66, 261.63, 261.63, 293.66, 392.00, 329.63, 349.23, 0, 0] },
+        'xmas-jingle': { stepMs: 280, notes: [659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0, 659.25, 783.99, 523.25, 587.33, 659.25, 0, 0, 0, 698.46, 698.46, 698.46, 698.46, 698.46, 659.25, 659.25, 659.25, 659.25, 587.33, 587.33, 659.25, 587.33, 0, 783.99, 0] },
+        'xmas-silent': { stepMs: 440, notes: [392.00, 440.00, 392.00, 329.63, 0, 392.00, 440.00, 392.00, 329.63, 0, 587.33, 587.33, 493.88, 0, 523.25, 523.25, 392.00, 0, 440.00, 440.00, 523.25, 493.88, 440.00, 392.00, 440.00, 392.00, 329.63, 0] },
+        'musicbox-romantic': { stepMs: 420, notes: [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33, 523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 0, 0, 698.46, 880.00, 783.99, 659.25, 587.33, 659.25, 523.25, 0] },
+        'cute-waltz': { stepMs: 340, notes: [392.00, 523.25, 659.25, 587.33, 493.88, 392.00, 440.00, 523.25, 698.46, 659.25, 523.25, 392.00, 349.23, 440.00, 587.33, 659.25, 587.33, 493.88, 523.25, 659.25, 783.99, 523.25, 0, 0] },
+        'happy-chime': { stepMs: 310, notes: [523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 783.99, 698.46, 880.00, 783.99, 659.25, 587.33, 698.46, 659.25, 587.33, 523.25, 783.99, 659.25, 523.25, 0, 0] }
+      };
+
+      const MELODY_LOOKAHEAD_S = 0.35;
+      const MELODY_TICK_MS = 80;
+      let melodyTimer = null;
+      let melodyData = null;
+      let melodyStep = 0;
+      let melodyNextTime = 0;
+
+      function playMusicBoxNote(freq, when) {
+        if (!musicAudioCtx || !freq || freq <= 0) return;
+        try {
+          const ctx = musicAudioCtx;
+          const oscMain = ctx.createOscillator();
+          const oscHarmonic = ctx.createOscillator();
+          const gain = ctx.createGain();
+          oscMain.type = 'sine';
+          oscMain.frequency.setValueAtTime(freq, when);
+          oscHarmonic.type = 'triangle';
+          oscHarmonic.frequency.setValueAtTime(freq * 2, when);
+          gain.gain.setValueAtTime(0.0001, when);
+          gain.gain.exponentialRampToValueAtTime(0.06, when + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.55);
+          oscMain.connect(gain);
+          oscHarmonic.connect(gain);
+          gain.connect(masterMusicGain || ctx.destination);
+          oscMain.start(when);
+          oscHarmonic.start(when);
+          oscMain.stop(when + 0.58);
+          oscHarmonic.stop(when + 0.58);
+        } catch (e) {}
+      }
+
+      // ตั้งโน้ตล่วงหน้าตามนาฬิกาเสียง เครื่องทำงานหนักแค่ไหน จังหวะก็ไม่เพี้ยน
+      function scheduleMelody() {
+        const ctx = musicAudioCtx;
+        if (!melodyData || !ctx || ctx.state !== 'running' || !isMusicPlaying) return;
+        const now = ctx.currentTime;
+        if (melodyNextTime < now - 0.05) melodyNextTime = now + 0.05; // กลับมาจากพัก → ไม่เล่นโน้ตค้างรวดเดียว
+        const stepS = melodyData.stepMs / 1000;
+        const notes = melodyData.notes;
+        while (melodyNextTime < now + MELODY_LOOKAHEAD_S) {
+          playMusicBoxNote(notes[melodyStep % notes.length], melodyNextTime);
+          melodyNextTime += stepS;
+          melodyStep++;
+        }
+      }
+
+      function stopMelody(fadeMs) {
+        if (melodyTimer) {
+          clearInterval(melodyTimer);
+          melodyTimer = null;
+        }
+        melodyData = null;
+        if (fadeMs && masterMusicGain && musicAudioCtx) {
+          const g = masterMusicGain.gain;
+          const now = musicAudioCtx.currentTime;
+          g.cancelScheduledValues(now);
+          g.setValueAtTime(g.value, now);
+          g.linearRampToValueAtTime(0.0001, now + fadeMs / 1000);
+        }
+      }
+
+      function startBuiltInMelody(melodyKey) {
+        const ctx = getSharedAudioCtx();
+        if (!ctx) return;
+        try {
+          ensureKeepAlive(true);
+          if (!masterMusicGain) {
+            masterMusicGain = ctx.createGain();
+            masterMusicGain.connect(ctx.destination);
+          }
+          const now = ctx.currentTime;
+          masterMusicGain.gain.cancelScheduledValues(now);
+          masterMusicGain.gain.setValueAtTime(0.0001, now);
+          masterMusicGain.gain.linearRampToValueAtTime(1.0, now + MUSIC_FADE_DURATION_MS / 1000);
+
+          isMusicPlaying = true;
+          updateMusicButtonUI();
+          if (melodyTimer) clearInterval(melodyTimer);
+
+          melodyData = builtInMelodies[melodyKey] || builtInMelodies['musicbox-romantic'];
+          melodyStep = 0;
+          melodyNextTime = now + 0.05;
+          scheduleMelody();
+          melodyTimer = setInterval(scheduleMelody, MELODY_TICK_MS);
+        } catch (e) {}
+      }
+
+      // ---------- ควบคุมเพลงหลัก ----------
+      function getActiveMusicConfig() {
+        if (activeMusicMode === 'intro') return { customUrl: (appConfig.introCustomMp3Url || '').trim(), melodyKey: appConfig.introMelodyId || 'intro-dream' };
+        if (activeMusicMode === 'xmas') return { customUrl: (appConfig.xmasCustomMp3Url || '').trim(), melodyKey: appConfig.xmasMelodyId || 'xmas-wish' };
+        if (activeMusicMode === 'bridge') return { customUrl: (appConfig.bridgeCustomMp3Url || '').trim(), melodyKey: appConfig.bridgeMelodyId || 'intro-canon' };
+        return { customUrl: (appConfig.customMp3Url || '').trim(), melodyKey: appConfig.melodyId || 'musicbox-romantic' };
+      }
+
+      function startBackgroundMusic(modeOverride) {
+        if (modeOverride) activeMusicMode = modeOverride;
+        const requestId = ++musicRequestId;
+        setAudioSessionPlayback();
+        primeAudioCtx(getSharedAudioCtx());
+        isMusicPlaying = true;
+        setupMediaSession();
+
+        const { customUrl, melodyKey } = getActiveMusicConfig();
+
+        if (customUrl) {
+          stopMelody(400);
+          const track = getTrack(customUrl);
+          fadeOutAllTracks(track);
+          playTrack(track, melodyKey, requestId, true);
+        } else {
+          stopMelody(0);
+          fadeOutAllTracks(null);
+          currentTrack = null;
+          startBuiltInMelody(melodyKey);
+        }
+
+        updateMusicButtonUI();
+        scheduleHealthCheck(1200);
+      }
+
+      function stopBackgroundMusic() {
+        musicRequestId++;
+        isMusicPlaying = false;
+        stopMelody(300);
+        fadeOutAllTracks(null);
+        currentTrack = null;
+        ensureKeepAlive(false);
+        clearTimeout(healthTimer);
+        hideResumeHint();
+        updateMusicButtonUI();
+      }
+
+      function resumeCurrentMusic() {
+        if (!isMusicPlaying || userMutedMusic) return;
+        setAudioSessionPlayback();
+        getSharedAudioCtx();
+
+        const track = currentTrack;
+        if (track) {
+          if (track.el.paused) {
+            const p = track.el.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                if (currentTrack === track) setTrackLevel(track, MUSIC_VOLUME, 1200);
+                scheduleHealthCheck(200);
+              }).catch(() => scheduleHealthCheck(0));
+            }
+          } else {
+            setTrackLevel(track, MUSIC_VOLUME, 600);
+          }
+        } else {
+          ensureKeepAlive(true);
+          if (!melodyTimer) startBuiltInMelody(getActiveMusicConfig().melodyKey);
+        }
+        scheduleHealthCheck(600);
+      }
+
+      function isAudioHealthy() {
+        if (!isMusicPlaying || userMutedMusic || document.hidden) return true;
+        if (currentTrack) {
+          if (currentTrack.el.paused) return false;
+          return !currentTrack.routed || isCtxRunning();
+        }
+        if (!HAS_WEB_AUDIO) return true;
+        return isCtxRunning();
+      }
+
+      function showResumeHint() { audioResumeHint.classList.add('show'); }
+      function hideResumeHint() { audioResumeHint.classList.remove('show'); }
+
+      function scheduleHealthCheck(ms) {
+        clearTimeout(healthTimer);
+        healthTimer = setTimeout(() => {
+          if (isAudioHealthy()) hideResumeHint();
+          else showResumeHint();
+        }, ms);
+      }
+
+      // [FIX] ทำงานเฉพาะตอนเพลงของเว็บกำลังเล่นอยู่ ไม่ไปหยุดเพลงของแฟนตั้งแต่แตะช่องกรอกรหัส
+      function handleUserGesture(e) {
+        if (!isMusicPlaying || userMutedMusic) return;
+        if (e && e.target && musicToggleBtn.contains(e.target)) return;
+        setAudioSessionPlayback();
+        primeAudioCtx(getSharedAudioCtx());
+        if (!isAudioHealthy()) resumeCurrentMusic();
+      }
+
+      ['touchend', 'pointerup', 'click', 'keydown'].forEach((type) => {
+        document.addEventListener(type, handleUserGesture, { capture: true, passive: true });
+      });
+
+      audioResumeHint.addEventListener('click', () => {
+        userMutedMusic = false;
+        resumeCurrentMusic();
+      });
+
+      function handlePageHidden() {
+        clearTimeout(healthTimer);
+        if (currentTrack && !currentTrack.el.paused) currentTrack.el.pause();
+        ensureKeepAlive(false);
+        if (musicAudioCtx && musicAudioCtx.state === 'running') {
+          const p = musicAudioCtx.suspend();
+          if (p && p.catch) p.catch(() => {});
+        }
+      }
+
+      function handlePageVisible() {
+        if (!isMusicPlaying || userMutedMusic) return;
+        resumeCurrentMusic();
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) handlePageHidden();
+        else handlePageVisible();
+      });
+      window.addEventListener('pagehide', handlePageHidden);
+      window.addEventListener('pageshow', () => {
+        if (!document.hidden) handlePageVisible();
+      });
+
+      function ensureLoveMusic() {
+        if (!isMusicPlaying && !userMutedMusic) startBackgroundMusic('love');
+      }
+
+      function switchMusicMode(mode) {
+        activeMusicMode = mode;
+        if (!userMutedMusic) startBackgroundMusic(mode);
+      }
+
+      function setTestBtnLabel(id, mode, playingText, idleText) {
+        const btn = $(id);
+        if (btn) btn.textContent = (isMusicPlaying && activeMusicMode === mode) ? playingText : idleText;
+      }
+
+      function updateMusicButtonUI() {
+        if (isMusicPlaying) {
+          musicIcon.textContent = '🎶';
+          musicIcon.classList.add('animate-spin-slow');
+          musicLabel.textContent = 'ปิดเพลง';
+        } else {
+          musicIcon.textContent = '🎵';
+          musicIcon.classList.remove('animate-spin-slow');
+          musicLabel.textContent = 'เปิดเพลง';
+        }
+        updateMediaSessionState();
+        setTestBtnLabel('admin-test-intro-music-btn', 'intro', '⏹️ หยุดฟัง', '▶️ ทดลองฟังเพลงหน้านี้');
+        setTestBtnLabel('admin-test-xmas-music-btn', 'xmas', '⏹️ หยุดฟัง', '▶️ ทดลองฟังเพลงคริสต์มาส');
+        setTestBtnLabel('admin-test-bridge-music-btn', 'bridge', '⏹️ หยุดฟัง', '▶️ ทดลองฟังเพลงหน้านี้');
+        setTestBtnLabel('admin-test-music-btn', 'love', '⏹️ หยุดฟัง', '▶️ ทดลองฟังเพลง');
+      }
+
+      musicToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isMusicPlaying && isAudioHealthy()) {
+          userMutedMusic = true;
+          stopBackgroundMusic();
+        } else {
+          userMutedMusic = false;
+          if (isMusicPlaying) resumeCurrentMusic();
+          else startBackgroundMusic();
+        }
+      });
+
+      function playSoundEffect(type) {
+        try {
+          const ctx = musicAudioCtx;
+          if (!ctx || ctx.state !== 'running') return;
+          const now = ctx.currentTime;
+
+          if (type === 'boing') {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.exponentialRampToValueAtTime(620, now + 0.16);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          } else if (type === 'flyout') {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(1350, now + 0.35);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.4);
+          } else if (type === 'paper') {
+            const len = Math.floor(ctx.sampleRate * 0.4);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.frequency.value = 2200;
+            bp.Q.value = 0.8;
+            const g = ctx.createGain();
+            g.gain.value = 0.16;
+            src.connect(bp);
+            bp.connect(g);
+            g.connect(ctx.destination);
+            src.start(now);
+          }
+        } catch (err) {}
+      }
+
+      // =========================================================
+      // 5. หน้าข้อความ 3 ช่วง
+      // =========================================================
+      const STORY_FADE_MS = 1200;
+      const STORY_GAP_MS = 350;
+      const STORY_START_DELAY = 900;
+
+      function createStoryScene(opts) {
+        const screen = $(opts.screenId);
+        const lineEl = $(opts.lineId);
+        const textEl = $(opts.textId);
+        const dotsEl = $(opts.dotsId);
+        const nextWrapper = $(opts.nextWrapperId);
+        const btn = $(opts.btnId);
+
+        let timers = [];
+        let transitionTimer = null;
+
+        function clearTimers() {
+          timers.forEach((t) => clearTimeout(t));
+          timers = [];
+        }
+
+        function renderDots(count) {
+          dotsEl.textContent = '';
+          for (let i = 0; i < count; i++) {
+            const dot = document.createElement('span');
+            dot.className = 'story-dot';
+            dotsEl.appendChild(dot);
+          }
+        }
+
+        function setDot(index) {
+          dotsEl.querySelectorAll('.story-dot').forEach((dot, i) => dot.classList.toggle('active', i <= index));
+        }
+
+        function resetLine() {
+          lineEl.style.transition = 'none';
+          lineEl.classList.remove('show', 'leave');
+          void lineEl.offsetWidth;
+          lineEl.style.transition = '';
+        }
+
+        function run() {
+          clearTimers();
+          nextWrapper.classList.remove('show');
+          resetLine();
+          textEl.textContent = '';
+          btn.textContent = opts.getBtnText();
+
+          const texts = opts.getTexts().map((t) => String(t || '').trim()).filter(Boolean);
+          renderDots(texts.length);
+
+          const phaseMs = clampNum(opts.getSec(), 3, 15, 5) * 1000;
+          let t = STORY_START_DELAY;
+
+          texts.forEach((text, i) => {
+            timers.push(setTimeout(() => {
+              resetLine();
+              textEl.textContent = text;
+              void lineEl.offsetWidth;
+              lineEl.classList.add('show');
+              setDot(i);
+            }, t));
+            timers.push(setTimeout(() => {
+              lineEl.classList.remove('show');
+              lineEl.classList.add('leave');
+            }, t + phaseMs - STORY_FADE_MS));
+            t += phaseMs + STORY_GAP_MS;
+          });
+
+          timers.push(setTimeout(() => {
+            textEl.textContent = '';
+            nextWrapper.classList.add('show');
+          }, texts.length ? t : STORY_START_DELAY));
+        }
+
+        function show() {
+          setTheme(opts.theme);
+          run();
+          fadeInScreen(screen);
+        }
+
+        function hide() {
+          clearTimers();
+          if (transitionTimer) {
+            clearTimeout(transitionTimer);
+            transitionTimer = null;
+          }
+          hideScreen(screen);
+        }
+
+        btn.addEventListener('click', () => {
+          if (transitionTimer) return;
+          clearTimers();
+          screen.style.opacity = '0';
+          if (opts.onLeave) opts.onLeave(); // เรียกตอนแตะปุ่ม iOS จึงยอมให้เล่นเสียง
+          transitionTimer = setTimeout(() => {
+            transitionTimer = null;
+            if (currentRole !== 'user') return;
+            hide();
+            opts.onContinue();
+          }, 700);
+        });
+
+        fillStars($(opts.starsId), 45);
+        return { show, hide };
+      }
+
+      // =========================================================
+      // 6. จอมืด → ต้นคริสต์มาส
+      // =========================================================
+      let preludeTimers = [];
+
+      function clearPreludeTimers() {
+        preludeTimers.forEach((t) => clearTimeout(t));
+        preludeTimers = [];
+      }
+
+      function resetChristmasRevealStyles() {
+        christmasScreen.style.transition = '';
+        christmasScreen.style.transform = '';
+        christmasScreen.style.willChange = '';
+      }
+
+      function hidePrelude() {
+        clearPreludeTimers();
+        preludeScreen.classList.add('hidden');
+        preludeScreen.style.transition = '';
+        preludeScreen.style.opacity = '0';
+        preludeScreen.style.pointerEvents = '';
+      }
+
+      function startPrelude() {
+        clearPreludeTimers();
+        setTheme('prelude');
+        const hint = String(appConfig.preludeText || '').trim();
+        preludeHint.textContent = hint;
+        preludeHint.classList.toggle('hidden', !hint);
+        preludeScreen.style.transition = 'opacity 0.7s ease';
+        preludeScreen.style.pointerEvents = 'auto';
+        fadeInScreen(preludeScreen);
+      }
+
+      function beginPreludeCountdown() {
+        const delayMs = clampNum(appConfig.preludeDelaySec, 1, 30, 5) * 1000;
+        preludeTimers.push(setTimeout(revealChristmas, delayMs));
+      }
+
+      // [PERF] ไม่เบลอเต็มจอแล้ว ใช้ม่านดำค่อย ๆ จาง + ภาพค่อย ๆ ซูมเข้า (การ์ดจอทำได้เอง)
+      function revealChristmas() {
+        if (currentRole !== 'user') return;
+        const revealMs = clampNum(appConfig.preludeRevealSec, 0.8, 10, 2.5) * 1000;
+        const reduceMotion = prefersReducedMotion();
+
+        christmasScreen.style.transition = 'none';
+        christmasScreen.style.opacity = '1';
+        if (!reduceMotion) {
+          christmasScreen.style.willChange = 'transform';
+          christmasScreen.style.transform = 'scale(1.06)';
+        }
+        christmasScreen.classList.remove('hidden');
+        startChristmasScene();
+        void christmasScreen.offsetWidth;
+        setTheme('xmas-' + (christmasThemes[appConfig.xmasTheme] ? appConfig.xmasTheme : 'emerald'));
+
+        requestAnimationFrame(() => {
+          if (!reduceMotion) {
+            christmasScreen.style.transition = `transform ${revealMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+            christmasScreen.style.transform = 'scale(1)';
+          }
+          preludeScreen.style.transition = `opacity ${revealMs}ms ease`;
+          preludeScreen.style.opacity = '0';
+          preludeScreen.style.pointerEvents = 'none';
+        });
+
+        preludeTimers.push(setTimeout(() => {
+          hidePrelude();
+          resetChristmasRevealStyles();
+        }, revealMs + 100));
+      }
+
+      function showQuestionScreen() {
+        setTheme('rose');
+        preloadLetterAssets();
+        fadeInScreen(questionScreen);
+      }
+
+      const introScene = createStoryScene({
+        screenId: 'intro-screen',
+        starsId: 'intro-stars',
+        lineId: 'intro-line',
+        textId: 'intro-text',
+        dotsId: 'intro-dots',
+        nextWrapperId: 'intro-next-wrapper',
+        btnId: 'intro-continue-btn',
+        theme: 'lux',
+        getTexts: () => [appConfig.introText1, appConfig.introText2, appConfig.introText3],
+        getSec: () => appConfig.introPhaseSec,
+        getBtnText: () => appConfig.introBtnText || defaultConfig.introBtnText,
+        onLeave: () => {
+          switchMusicMode('xmas'); // จอมืดใช้เพลงเดียวกับหน้าคริสต์มาส
+          startPrelude();
+        },
+        onContinue: beginPreludeCountdown
+      });
+
+      const bridgeScene = createStoryScene({
+        screenId: 'bridge-screen',
+        starsId: 'bridge-stars',
+        lineId: 'bridge-line',
+        textId: 'bridge-text',
+        dotsId: 'bridge-dots',
+        nextWrapperId: 'bridge-next-wrapper',
+        btnId: 'bridge-continue-btn',
+        theme: 'rose',
+        getTexts: () => [appConfig.bridgeText1, appConfig.bridgeText2, appConfig.bridgeText3],
+        getSec: () => appConfig.bridgePhaseSec,
+        getBtnText: () => appConfig.bridgeBtnText || defaultConfig.bridgeBtnText,
+        onLeave: () => switchMusicMode('love'),
+        onContinue: showQuestionScreen
+      });
+
+      fillStars($('question-stars'), 40);
+      fillStars($('success-stars'), 30);
+
+      // =========================================================
+      // 7. ต้นคริสต์มาส (นำของเดิมกลับมาใช้ซ้ำ ไม่สร้างข้อมูลทิ้งทุกเฟรม)
+      // =========================================================
+      let christmasAnimId = null;
+      let christmasStartTime = 0;
+      let lastXmasFrameTime = 0;
+      let treeRotationAngle = 0;
+      let treeSpinVelocity = 0.013;
+      let isDraggingTree = false;
+      let lastDragX = 0;
+      let pointerDownX = 0;
+      let pointerDownTime = 0;
+      let xmasStageRevealed = 0;
+      let xmasTransitionTimer = null;
+
+      let binaryTreeNodes = [];
+      let treeOrnaments = [];
+      let trunkNodes = [];
+      let snowFlakes = [];
+      let binaryReindeers = [];
+      let binarySantaSleigh = null;
+      const reindeerDust = [];
+      const dustPool = [];
+
+      // คิววาดที่ใช้ซ้ำทุกเฟรม
+      const renderQueue = [];
+      let rqCount = 0;
+      function rqNext(type, z) {
+        let it = renderQueue[rqCount];
+        if (!it) {
+          it = { type: '', z: 0, x: 0, y: 0, scale: 0, alpha: 0, ref: null, vx: 0, vy: 0, extra: 0 };
+          renderQueue[rqCount] = it;
+        }
+        rqCount++;
+        it.type = type;
+        it.z = z;
+        return it;
+      }
+      const byDepth = (a, b) => b.z - a.z;
+
+      const deerTargets = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
+      let deerTargetCount = 0;
+
+      let floorGrad = null;
+      let floorW = 0;
+      let floorH = 0;
+      let floorTheme = '';
+
+      const glowDigitSpriteCache = new Map();
+      const ornamentSpriteCache = new Map();
+
+      function getGlowDigitSprite(char, fillColor, glowColor) {
+        const key = char + '|' + fillColor + '|' + glowColor;
+        let sprite = glowDigitSpriteCache.get(key);
+        if (!sprite) {
+          sprite = document.createElement('canvas');
+          sprite.width = 72;
+          sprite.height = 72;
+          const sCtx = sprite.getContext('2d');
+          sCtx.font = '700 34px monospace';
+          sCtx.textAlign = 'center';
+          sCtx.textBaseline = 'middle';
+          sCtx.shadowColor = glowColor;
+          sCtx.shadowBlur = 14;
+          sCtx.fillStyle = fillColor;
+          sCtx.fillText(char, 36, 36);
+          glowDigitSpriteCache.set(key, sprite);
+        }
+        return sprite;
+      }
+
+      function getOrnamentSprite(palette) {
+        let sprite = ornamentSpriteCache.get(palette.main);
+        if (!sprite) {
+          sprite = document.createElement('canvas');
+          sprite.width = 64;
+          sprite.height = 64;
+          const sCtx = sprite.getContext('2d');
+          const cx = 32, cy = 32, r = 13;
+          sCtx.shadowColor = palette.glow;
+          sCtx.shadowBlur = 14;
+          const grad = sCtx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.15, cx, cy, r);
+          grad.addColorStop(0, palette.highlight);
+          grad.addColorStop(0.45, palette.main);
+          grad.addColorStop(1, palette.glow);
+          sCtx.fillStyle = grad;
+          sCtx.beginPath();
+          sCtx.arc(cx, cy, r, 0, Math.PI * 2);
+          sCtx.fill();
+          sCtx.shadowBlur = 0;
+          sCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          sCtx.beginPath();
+          sCtx.arc(cx - r * 0.34, cy - r * 0.34, r * 0.26, 0, Math.PI * 2);
+          sCtx.fill();
+          ornamentSpriteCache.set(palette.main, sprite);
+        }
+        return sprite;
+      }
+
+      const christmasThemes = {
+        emerald: { digits: ['#34d399', '#10b981', '#6ee7b7', '#a7f3d0', '#059669'], glow: 'rgba(16, 185, 129, 0.85)', floor: 'rgba(16, 185, 129, 0.26)', trunk: ['#d97706', '#b45309', '#f59e0b'] },
+        pink: { digits: ['#f472b6', '#fb7185', '#f9a8d4', '#fda4af', '#ec4899'], glow: 'rgba(244, 114, 182, 0.85)', floor: 'rgba(244, 114, 182, 0.26)', trunk: ['#fbbf24', '#f59e0b', '#fcd34d'] },
+        cyber: { digits: ['#38bdf8', '#22d3ee', '#7dd3fc', '#a5f3fc', '#0284c7'], glow: 'rgba(56, 189, 248, 0.85)', floor: 'rgba(56, 189, 248, 0.26)', trunk: ['#818cf8', '#6366f1', '#a5b4fc'] },
+        gold: { digits: ['#fbbf24', '#fcd34d', '#f59e0b', '#fef08a', '#d97706'], glow: 'rgba(251, 191, 36, 0.85)', floor: 'rgba(251, 191, 36, 0.26)', trunk: ['#fb7185', '#e11d48', '#fda4af'] }
+      };
+
+      function getActiveXmasTheme() {
+        return christmasThemes[appConfig.xmasTheme] || christmasThemes.emerald;
+      }
+
+      function getBaseTreeSpinVelocity() {
+        if (appConfig.xmasSpinSpeed === 'slow') return 0.0065;
+        if (appConfig.xmasSpinSpeed === 'fast') return 0.023;
+        return 0.013;
+      }
+
+      function spawnDust(x, y, vx, vy, char, color) {
+        const p = dustPool.pop() || {};
+        p.x = x;
+        p.y = y;
+        p.vx = vx;
+        p.vy = vy;
+        p.char = char;
+        p.color = color;
+        p.life = 1;
+        reindeerDust.push(p);
+      }
+
+      function buildChristmasTreeData() {
+        binaryTreeNodes = [];
+        treeOrnaments = [];
+        trunkNodes = [];
+        snowFlakes = [];
+        binaryReindeers = [];
+        binarySantaSleigh = null;
+        while (reindeerDust.length) dustPool.push(reindeerDust.pop());
+
+        const activeTheme = getActiveXmasTheme();
+        const treeColors = activeTheme.digits;
+        const trunkColors = activeTheme.trunk;
+
+        for (let row = 0; row < 6; row++) {
+          const yNorm = 0.52 + row * 0.032;
+          for (let c = 0; c < 8; c++) {
+            trunkNodes.push({
+              yNorm,
+              radiusRatio: 0.11,
+              baseAngle: (c / 8) * Math.PI * 2,
+              char: (row + c) % 2 === 0 ? '1' : '0',
+              color: trunkColors[(row + c) % trunkColors.length],
+              appearTime: 0.05 + row * 0.04,
+              sizeScale: 0.9,
+              twinklePhase: 0
+            });
+          }
+        }
+
+        const totalSpiralNodes = 380;
+        for (let i = 0; i < totalSpiralNodes; i++) {
+          const progress = i / totalSpiralNodes;
+          const branchWave = 1 + 0.15 * Math.sin(progress * Math.PI * 10);
+          binaryTreeNodes.push({
+            yNorm: 0.5 - progress,
+            radiusRatio: Math.max(0.02, (1 - progress) * branchWave),
+            baseAngle: progress * 12 * Math.PI * 2,
+            char: Math.random() > 0.48 ? '1' : '0',
+            color: treeColors[i % treeColors.length],
+            appearTime: 0.2 + progress * 2.0,
+            sizeScale: 0.86 + (1 - progress) * 0.38,
+            twinklePhase: Math.random() * Math.PI * 2
+          });
+        }
+
+        const innerSpiralNodes = 150;
+        for (let k = 0; k < innerSpiralNodes; k++) {
+          const progress = k / innerSpiralNodes;
+          binaryTreeNodes.push({
+            yNorm: 0.48 - progress * 0.94,
+            radiusRatio: Math.max(0.015, (1 - progress) * 0.62),
+            baseAngle: progress * 8.5 * Math.PI * 2 + Math.PI,
+            char: (k % 2 === 0) ? '1' : '0',
+            color: treeColors[(k + 2) % treeColors.length],
+            appearTime: 0.35 + progress * 2.0,
+            sizeScale: 0.74 + (1 - progress) * 0.25,
+            twinklePhase: Math.random() * Math.PI * 2
+          });
+        }
+
+        const ornamentColors = [
+          { main: '#fb7185', glow: '#f43f5e', highlight: '#ffe4e6' },
+          { main: '#fbbf24', glow: '#f59e0b', highlight: '#fef3c7' },
+          { main: '#38bdf8', glow: '#0284c7', highlight: '#e0f2fe' },
+          { main: '#c084fc', glow: '#9333ea', highlight: '#f3e8ff' },
+          { main: '#f87171', glow: '#dc2626', highlight: '#fee2e2' }
+        ];
+
+        const totalOrnaments = 48;
+        for (let j = 0; j < totalOrnaments; j++) {
+          const progress = 0.06 + (j / totalOrnaments) * 0.86;
+          treeOrnaments.push({
+            yNorm: 0.5 - progress,
+            radiusRatio: (1 - progress) * 1.06,
+            baseAngle: j * 2.39996,
+            palette: ornamentColors[j % ornamentColors.length],
+            appearTime: 2.35 + (j / totalOrnaments) * 1.35,
+            pulsePhase: Math.random() * Math.PI * 2
+          });
+        }
+
+        for (let s = 0; s < 55; s++) {
+          snowFlakes.push({
+            x: Math.random(),
+            y: Math.random(),
+            r: 1 + Math.random() * 2.2,
+            speedY: 0.0012 + Math.random() * 0.0022,
+            driftPhase: Math.random() * Math.PI * 2,
+            alpha: 0.25 + Math.random() * 0.55
+          });
+        }
+
+        const reindeerBlueprint = [
+          [-3.2, -5.6, '1', 'antler'], [-3.8, -6.8, '0', 'antler'], [-2.5, -6.5, '1', 'antler'],
+          [-1.8, -5.5, '0', 'antler'], [-1.3, -6.7, '1', 'antler'], [-2.1, -6.3, '0', 'antler'],
+          [-2.8, -4.3, '1', 'body'], [-3.8, -4.1, '0', 'body'], [-4.7, -3.7, '1', 'body'],
+          [-5.6, -3.4, '0', 'nose'], [-3.7, -4.7, '1', 'eye'], [-2.0, -4.2, '0', 'body'],
+          [-1.6, -3.1, '1', 'body'], [-2.3, -2.5, '0', 'body'], [-1.1, -2.1, '1', 'body'],
+          [-1.7, -1.2, '0', 'collar'], [-0.6, -1.1, '1', 'collar'],
+          [0.3, -1.3, '1', 'body'], [1.3, -1.4, '0', 'body'], [2.3, -1.3, '1', 'body'], [3.3, -1.1, '0', 'body'],
+          [-1.2, -0.2, '0', 'body'], [0.0, -0.2, '1', 'body'], [1.1, -0.2, '0', 'body'], [2.2, -0.2, '1', 'body'], [3.2, -0.2, '0', 'body'],
+          [-0.8, 0.7, '1', 'body'], [0.4, 0.7, '0', 'body'], [1.6, 0.7, '1', 'body'], [2.7, 0.7, '0', 'body'],
+          [4.0, -1.5, '1', 'tail'], [4.5, -2.1, '0', 'tail']
+        ];
+
+        const reindeerLegsBlueprint = [
+          { pivotX: -0.9, pivotY: 0.9, phaseOffset: 0, points: [[0, 0.8], [-0.2, 1.8], [-0.3, 2.7]] },
+          { pivotX: -0.2, pivotY: 0.9, phaseOffset: Math.PI, points: [[0, 0.8], [0.2, 1.8], [0.3, 2.7]] },
+          { pivotX: 2.2, pivotY: 0.9, phaseOffset: Math.PI * 0.7, points: [[0, 0.8], [0.3, 1.8], [0.4, 2.7]] },
+          { pivotX: 2.9, pivotY: 0.9, phaseOffset: Math.PI * 1.7, points: [[0, 0.8], [0.3, 1.8], [0.4, 2.7]] }
+        ];
+
+        binaryReindeers = [
+          { orbitAngle: 0.35, orbitSpeed: 0.0175, orbitRadiusRatio: 1.24, bodyScale: 1.0, gallopPhase: 0, gallopSpeed: 0.19, jumpBoost: 0, appearTime: 2.4, blueprint: reindeerBlueprint, legs: reindeerLegsBlueprint },
+          { orbitAngle: -0.18, orbitSpeed: 0.0175, orbitRadiusRatio: 1.13, bodyScale: 0.76, gallopPhase: 1.9, gallopSpeed: 0.22, jumpBoost: 0, appearTime: 2.8, blueprint: reindeerBlueprint, legs: reindeerLegsBlueprint }
+        ];
+
+        const santaSleighBlueprint = [
+          [2.1, -6.5, '0', 'white'], [2.6, -6.1, '1', 'white'],
+          [0.2, -6.3, '1', 'red'], [1.0, -6.2, '0', 'red'], [1.6, -5.8, '1', 'red'],
+          [-0.4, -5.4, '0', 'red'], [0.4, -5.4, '1', 'red'], [1.1, -5.3, '0', 'red'],
+          [-0.9, -4.6, '1', 'white'], [-0.1, -4.6, '0', 'white'], [0.7, -4.6, '1', 'white'], [1.4, -4.6, '0', 'white'],
+          [-0.9, -3.7, '0', 'eye'], [-0.2, -3.7, '1', 'face'], [0.5, -3.7, '0', 'face'],
+          [-1.3, -2.9, '1', 'white'], [-0.6, -2.8, '0', 'white'], [0.1, -2.8, '1', 'white'], [0.8, -2.9, '0', 'white'],
+          [-1.0, -2.0, '0', 'white'], [-0.2, -1.9, '1', 'white'], [0.5, -2.0, '0', 'white'],
+          [-0.4, -1.2, '1', 'white'],
+          [-1.3, -0.7, '1', 'red'], [-0.5, -0.6, '0', 'red'], [0.3, -0.6, '1', 'red'], [1.1, -0.7, '0', 'red'],
+          [-1.4, 0.2, '0', 'red'], [-0.5, 0.2, '1', 'gold'], [0.3, 0.2, '0', 'gold'], [1.2, 0.2, '1', 'red'],
+          [-1.2, 1.0, '1', 'red'], [-0.3, 1.0, '0', 'red'], [0.6, 1.0, '1', 'red'],
+          [2.5, -2.8, '1', 'gold'], [3.3, -2.8, '0', 'gold'],
+          [2.1, -2.0, '0', 'bag'], [2.9, -2.0, '1', 'bag'], [3.7, -2.0, '0', 'bag'],
+          [1.9, -1.1, '1', 'bag'], [2.7, -1.1, '0', 'bag'], [3.5, -1.1, '1', 'bag'], [4.2, -1.1, '0', 'bag'],
+          [2.0, -0.2, '0', 'bag'], [2.8, -0.2, '1', 'bag'], [3.6, -0.2, '0', 'bag'], [4.2, -0.2, '1', 'bag'],
+          [2.2, 0.7, '1', 'bag'], [3.0, 0.7, '0', 'bag'], [3.8, 0.7, '1', 'bag'],
+          [-3.4, 1.3, '1', 'gold'], [-2.5, 1.5, '0', 'red'], [-1.5, 1.6, '1', 'red'], [-0.5, 1.6, '0', 'red'],
+          [0.5, 1.6, '1', 'red'], [1.5, 1.6, '0', 'red'], [2.5, 1.6, '1', 'red'], [3.5, 1.5, '0', 'red'], [4.4, 1.1, '1', 'gold'],
+          [-2.8, 2.3, '0', 'red'], [-1.8, 2.4, '1', 'red'], [-0.8, 2.4, '0', 'red'], [0.2, 2.4, '1', 'red'],
+          [1.2, 2.4, '0', 'red'], [2.2, 2.4, '1', 'red'], [3.2, 2.4, '0', 'red'], [4.1, 2.2, '1', 'red'],
+          [-1.5, 3.0, '1', 'gold'], [2.5, 3.0, '0', 'gold'],
+          [-4.2, 3.1, '0', 'gold'], [-3.5, 3.5, '1', 'gold'], [-2.5, 3.6, '0', 'gold'], [-1.5, 3.6, '1', 'gold'],
+          [-0.5, 3.6, '0', 'gold'], [0.5, 3.6, '1', 'gold'], [1.5, 3.6, '0', 'gold'], [2.5, 3.6, '1', 'gold'],
+          [3.5, 3.6, '0', 'gold'], [4.5, 3.4, '1', 'gold']
+        ];
+
+        binarySantaSleigh = { orbitAngle: -0.82, orbitSpeed: 0.0175, orbitRadiusRatio: 1.24, wavePhase: 0, jumpBoost: 0, appearTime: 3.1, blueprint: santaSleighBlueprint };
+      }
+
+      const DEER_COLORS = {
+        body: ['#fcd34d', 'rgba(251, 191, 36, 0.85)'],
+        nose: ['#ff2a55', 'rgba(244, 63, 94, 1)'],
+        antler: ['#fde68a', 'rgba(253, 224, 71, 0.7)'],
+        collar: ['#fb7185', 'rgba(244, 63, 94, 0.85)'],
+        eye: ['#ffffff', 'rgba(255, 255, 255, 0.9)'],
+        tail: ['#ffffff', 'rgba(255, 255, 255, 0.9)']
+      };
+      const SANTA_COLORS = {
+        red: ['#ff3b5c', 'rgba(244, 63, 94, 0.9)'],
+        white: ['#ffffff', 'rgba(255, 255, 255, 0.95)'],
+        gold: ['#fde047', 'rgba(250, 204, 21, 0.9)'],
+        face: ['#fed7aa', 'rgba(253, 186, 116, 0.7)'],
+        eye: ['#38bdf8', 'rgba(56, 189, 248, 0.9)'],
+        bag: ['#34d399', 'rgba(16, 185, 129, 0.85)']
+      };
+      const SANTA_ARM = [[1.0, -0.3, 'arm'], [1.9, -0.6, 'arm'], [2.6, -0.9, 'glove']];
+      const GIFT_COLORS = ['#fb7185', '#fde047', '#34d399', '#38bdf8'];
+
+      function resizeChristmasCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        christmasCanvas.width = Math.round(w * dpr);
+        christmasCanvas.height = Math.round(h * dpr);
+        christmasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        floorGrad = null;
+      }
+
+      function drawGlowingStar(ctx, cx, cy, outerR, innerR, alpha, pulseScale) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(pulseScale, pulseScale);
+        ctx.globalAlpha = alpha;
+        const radialGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, outerR * 2.4);
+        radialGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+        radialGlow.addColorStop(0.45, 'rgba(250, 204, 21, 0.45)');
+        radialGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = radialGlow;
+        ctx.beginPath();
+        ctx.arc(0, 0, outerR * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fde047';
+        ctx.shadowColor = '#facc15';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const angle = (i * Math.PI) / 5 - Math.PI / 2;
+          if (i === 0) ctx.moveTo(Math.cos(angle) * r, Math.sin(angle) * r);
+          else ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function renderChristmasFrame(timestamp) {
+        if (!christmasStartTime) {
+          christmasStartTime = timestamp;
+          lastXmasFrameTime = timestamp;
+        }
+        const elapsed = (timestamp - christmasStartTime) / 1000;
+        const dt = Math.min((timestamp - lastXmasFrameTime) / 16.6667, 2.5);
+        lastXmasFrameTime = timestamp;
+
+        const ctx = christmasCtx;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const activeTheme = getActiveXmasTheme();
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (elapsed >= 2.3 && xmasStageRevealed === 0) {
+          xmasStageRevealed = 1;
+          xmasStatusText.textContent = appConfig.xmasStep2Text;
+        } else if (elapsed >= 3.8 && xmasStageRevealed === 1) {
+          xmasStageRevealed = 2;
+          xmasStatusText.textContent = appConfig.xmasStep3Text;
+          xmasNextWrapper.classList.add('show');
+        }
+
+        // หิมะ
+        ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < snowFlakes.length; i++) {
+          const s = snowFlakes[i];
+          s.y += s.speedY * dt;
+          if (s.y > 1.02) {
+            s.y = -0.02;
+            s.x = Math.random();
+          }
+          ctx.globalAlpha = s.alpha;
+          ctx.beginPath();
+          ctx.arc((s.x + Math.sin(elapsed * 0.8 + s.driftPhase) * 0.015) * w, s.y * h, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        if (!isDraggingTree) {
+          treeRotationAngle += treeSpinVelocity * dt;
+          treeSpinVelocity += (getBaseTreeSpinVelocity() - treeSpinVelocity) * 0.04 * dt;
+        }
+
+        const centerX = w * 0.5;
+        const centerY = h * 0.45;
+        const treeHeight = Math.min(h * 0.48, 390);
+        const maxBaseRadius = Math.min(w * 0.34, 155);
+        const focalLength = 520;
+
+        // แสงพื้น (สร้างครั้งเดียว ใช้ซ้ำจนกว่าจอหรือธีมจะเปลี่ยน)
+        if (!floorGrad || floorW !== w || floorH !== h || floorTheme !== appConfig.xmasTheme) {
+          floorGrad = ctx.createRadialGradient(centerX, centerY + treeHeight * 0.58, 8, centerX, centerY + treeHeight * 0.58, maxBaseRadius * 1.45);
+          floorGrad.addColorStop(0, activeTheme.floor);
+          floorGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          floorW = w;
+          floorH = h;
+          floorTheme = appConfig.xmasTheme;
+        }
+        ctx.fillStyle = floorGrad;
+        ctx.beginPath();
+        ctx.ellipse(centerX, centerY + treeHeight * 0.58, maxBaseRadius * 1.45, maxBaseRadius * 0.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        rqCount = 0;
+
+        for (let i = 0; i < trunkNodes.length; i++) {
+          const node = trunkNodes[i];
+          if (elapsed < node.appearTime) continue;
+          const t = Math.min(1, (elapsed - node.appearTime) / 0.35);
+          const angle = node.baseAngle + treeRotationAngle;
+          const r = node.radiusRatio * maxBaseRadius;
+          const z3d = Math.sin(angle) * r;
+          const scale = focalLength / (focalLength + z3d);
+          const it = rqNext('digit', z3d);
+          it.x = centerX + Math.cos(angle) * r * scale;
+          it.y = centerY + node.yNorm * treeHeight * scale;
+          it.scale = scale * t;
+          it.alpha = (0.45 + 0.55 * ((z3d + maxBaseRadius) / (2 * maxBaseRadius))) * t;
+          it.ref = node;
+        }
+
+        for (let i = 0; i < binaryTreeNodes.length; i++) {
+          const node = binaryTreeNodes[i];
+          if (elapsed < node.appearTime) continue;
+          const t = Math.min(1, (elapsed - node.appearTime) / 0.42);
+          const easeOut = 1 - Math.pow(1 - t, 3);
+          const angle = node.baseAngle + treeRotationAngle + (1 - easeOut) * 1.4;
+          const r = node.radiusRatio * maxBaseRadius * (0.3 + 0.7 * easeOut);
+          const z3d = Math.sin(angle) * r;
+          const scale = focalLength / (focalLength + z3d);
+          const it = rqNext('digit', z3d);
+          it.x = centerX + Math.cos(angle) * r * scale;
+          it.y = centerY + (node.yNorm * treeHeight + (1 - easeOut) * 26) * scale;
+          it.scale = scale * easeOut;
+          it.alpha = (0.32 + 0.68 * ((z3d + maxBaseRadius) / (2 * maxBaseRadius))) * easeOut;
+          it.ref = node;
+        }
+
+        for (let i = 0; i < treeOrnaments.length; i++) {
+          const orn = treeOrnaments[i];
+          if (elapsed < orn.appearTime) continue;
+          const t = Math.min(1, (elapsed - orn.appearTime) / 0.45);
+          const elastic = t === 1 ? 1 : Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * ((2 * Math.PI) / 3)) + 1;
+          const angle = orn.baseAngle + treeRotationAngle;
+          const r = orn.radiusRatio * maxBaseRadius;
+          const z3d = Math.sin(angle) * r;
+          const scale = focalLength / (focalLength + z3d);
+          const it = rqNext('ornament', z3d);
+          it.x = centerX + Math.cos(angle) * r * scale;
+          it.y = centerY + orn.yNorm * treeHeight * scale;
+          it.scale = scale;
+          it.extra = Math.max(0.1, elastic);
+          it.ref = orn;
+        }
+
+        deerTargetCount = 0;
+        for (let i = 0; i < binaryReindeers.length; i++) {
+          const deer = binaryReindeers[i];
+          if (elapsed < deer.appearTime) continue;
+          const appearT = Math.min(1, (elapsed - deer.appearTime) / 0.5);
+          deer.orbitAngle += deer.orbitSpeed * dt;
+          deer.gallopPhase += deer.gallopSpeed * dt;
+          deer.jumpBoost *= Math.pow(0.91, dt);
+
+          const orbitR = maxBaseRadius * deer.orbitRadiusRatio;
+          const x3d = Math.cos(deer.orbitAngle) * orbitR;
+          const z3d = Math.sin(deer.orbitAngle) * orbitR;
+          const vx = -Math.sin(deer.orbitAngle) * orbitR * deer.orbitSpeed;
+          const vy = Math.cos(deer.gallopPhase) * deer.gallopSpeed * 14;
+          const gallopBounce = Math.abs(Math.sin(deer.gallopPhase)) * 13 * deer.bodyScale;
+          const y3d = treeHeight * 0.45 - gallopBounce - deer.jumpBoost;
+          const scale = focalLength / (focalLength + z3d);
+          const screenX = centerX + x3d * scale;
+          const screenY = centerY + y3d * scale;
+          const facingDir = vx >= 0 ? 1 : -1;
+          const stepPx = Math.max(2.7, 4.3 * scale * deer.bodyScale);
+
+          if (deerTargetCount < deerTargets.length) {
+            deerTargets[deerTargetCount].x = screenX - 1.5 * facingDir * stepPx;
+            deerTargets[deerTargetCount].y = screenY - 1.0 * stepPx;
+            deerTargetCount++;
+          }
+
+          if (Math.random() < 0.34 * dt) {
+            spawnDust(
+              screenX + (Math.random() - 0.5) * 14,
+              screenY + 12 * scale * deer.bodyScale,
+              (Math.random() - 0.5) * 1.1,
+              -0.45 - Math.random() * 0.85,
+              Math.random() > 0.5 ? '1' : '0',
+              Math.random() > 0.35 ? '#fcd34d' : '#fda4af'
+            );
+          }
+
+          const it = rqNext('reindeer', z3d);
+          it.x = screenX;
+          it.y = screenY;
+          it.scale = scale * appearT;
+          it.alpha = (0.45 + 0.55 * ((z3d + orbitR) / (2 * orbitR))) * appearT;
+          it.vx = vx;
+          it.vy = vy;
+          it.ref = deer;
+        }
+
+        if (binarySantaSleigh && elapsed >= binarySantaSleigh.appearTime) {
+          const santa = binarySantaSleigh;
+          const appearT = Math.min(1, (elapsed - santa.appearTime) / 0.55);
+          santa.orbitAngle += santa.orbitSpeed * dt;
+          santa.wavePhase += 0.14 * dt;
+          santa.jumpBoost *= Math.pow(0.91, dt);
+
+          const orbitR = maxBaseRadius * santa.orbitRadiusRatio;
+          const x3d = Math.cos(santa.orbitAngle) * orbitR;
+          const z3d = Math.sin(santa.orbitAngle) * orbitR;
+          const vx = -Math.sin(santa.orbitAngle) * orbitR * santa.orbitSpeed;
+          const y3d = treeHeight * 0.43 - Math.sin(santa.wavePhase * 0.65) * 4.5 - santa.jumpBoost * 0.75;
+          const scale = focalLength / (focalLength + z3d);
+          const screenX = centerX + x3d * scale;
+          const screenY = centerY + y3d * scale;
+
+          if (Math.random() < 0.36 * dt) {
+            spawnDust(
+              screenX + (Math.random() - 0.5) * 16,
+              screenY - 6 * scale,
+              (Math.random() - 0.5) * 1.4,
+              -0.6 - Math.random() * 1.0,
+              Math.random() > 0.25 ? (Math.random() > 0.5 ? '1' : '0') : '✨',
+              GIFT_COLORS[Math.floor(Math.random() * GIFT_COLORS.length)]
+            );
+          }
+
+          const it = rqNext('santa', z3d);
+          it.x = screenX;
+          it.y = screenY;
+          it.scale = scale * appearT;
+          it.alpha = (0.45 + 0.55 * ((z3d + orbitR) / (2 * orbitR))) * appearT;
+          it.vx = vx;
+          it.ref = santa;
+        }
+
+        renderQueue.length = rqCount;
+        renderQueue.sort(byDepth);
+
+        for (let q = 0; q < rqCount; q++) {
+          const item = renderQueue[q];
+
+          if (item.type === 'digit') {
+            const node = item.ref;
+            const drawSize = Math.max(9.5, 14.5 * item.scale * node.sizeScale) * (72 / 34);
+            const half = drawSize * 0.5;
+            const ch = Math.sin(elapsed * 4 + node.twinklePhase) > 0.85 ? (node.char === '1' ? '0' : '1') : node.char;
+            ctx.globalAlpha = Math.max(0.22, Math.min(1, item.alpha));
+            ctx.drawImage(getGlowDigitSprite(ch, node.color, activeTheme.glow), item.x - half, item.y - half, drawSize, drawSize);
+          } else if (item.type === 'ornament') {
+            const orn = item.ref;
+            const pulse = 0.88 + 0.12 * Math.sin(elapsed * 4.5 + orn.pulsePhase);
+            const drawSize = Math.max(3.2, 6.4 * item.scale * item.extra * pulse) * (64 / 13);
+            const half = drawSize * 0.5;
+            ctx.globalAlpha = 1;
+            ctx.drawImage(getOrnamentSprite(orn.palette), item.x - half, item.y - half, drawSize, drawSize);
+          } else if (item.type === 'reindeer') {
+            const deer = item.ref;
+            const facingDir = item.vx >= 0 ? 1 : -1;
+            const stepPx = Math.max(2.7, 4.3 * item.scale * deer.bodyScale);
+            const drawSize = Math.max(7, 9.5 * item.scale * deer.bodyScale) * (72 / 34);
+            const half = drawSize * 0.5;
+            const pitchAngle = Math.max(-0.26, Math.min(0.26, -item.vy * 0.025)) * facingDir;
+
+            ctx.save();
+            ctx.translate(item.x, item.y);
+            ctx.rotate(pitchAngle);
+            ctx.globalAlpha = Math.max(0.2, Math.min(1, item.alpha));
+
+            const bp = deer.blueprint;
+            for (let b = 0; b < bp.length; b++) {
+              const part = bp[b];
+              const col = DEER_COLORS[part[3]] || DEER_COLORS.body;
+              ctx.drawImage(getGlowDigitSprite(part[2], col[0], col[1]), -part[0] * facingDir * stepPx - half, part[1] * stepPx - half, drawSize, drawSize);
+            }
+
+            const legSprite = getGlowDigitSprite('1', '#f59e0b', 'rgba(245, 158, 11, 0.75)');
+            for (let l = 0; l < deer.legs.length; l++) {
+              const leg = deer.legs[l];
+              const swing = Math.sin(deer.gallopPhase + leg.phaseOffset) * 0.68 * facingDir;
+              const cosA = Math.cos(swing);
+              const sinA = Math.sin(swing);
+              for (let p = 0; p < leg.points.length; p++) {
+                const lx = leg.points[p][0];
+                const ly = leg.points[p][1];
+                const rx = lx * cosA - ly * sinA;
+                const ry = lx * sinA + ly * cosA;
+                ctx.drawImage(legSprite, -(leg.pivotX + rx) * facingDir * stepPx - half, (leg.pivotY + ry) * stepPx - half, drawSize, drawSize);
+              }
+            }
+            ctx.restore();
+          } else if (item.type === 'santa') {
+            const santa = item.ref;
+            const facingDir = item.vx >= 0 ? 1 : -1;
+            const stepPx = Math.max(2.9, 4.5 * item.scale);
+            const drawSize = Math.max(7, 9.8 * item.scale) * (72 / 34);
+            const half = drawSize * 0.5;
+
+            ctx.globalAlpha = Math.max(0.2, Math.min(1, item.alpha));
+
+            if (deerTargetCount > 0) {
+              const startX = item.x + 8.5 * facingDir * stepPx;
+              const startY = item.y + 1.5 * stepPx;
+              const reinSize = Math.max(6, 7.5 * item.scale) * (72 / 34);
+              const reinHalf = reinSize * 0.5;
+              const reinSprite = getGlowDigitSprite('1', '#fde047', 'rgba(250, 204, 21, 0.85)');
+              for (let d = 0; d < deerTargetCount; d++) {
+                const target = deerTargets[d];
+                for (let s = 1; s < 6; s++) {
+                  const t = s / 6;
+                  const rx = startX + (target.x - startX) * t;
+                  const ry = startY + (target.y - startY) * t + Math.sin(t * Math.PI) * 7 * item.scale;
+                  ctx.drawImage(reinSprite, rx - reinHalf, ry - reinHalf, reinSize, reinSize);
+                }
+              }
+            }
+
+            ctx.save();
+            ctx.translate(item.x, item.y);
+            const bp = santa.blueprint;
+            for (let b = 0; b < bp.length; b++) {
+              const part = bp[b];
+              const col = SANTA_COLORS[part[3]] || SANTA_COLORS.red;
+              ctx.drawImage(getGlowDigitSprite(part[2], col[0], col[1]), -part[0] * facingDir * stepPx - half, part[1] * stepPx - half, drawSize, drawSize);
+            }
+
+            const waveAngle = Math.sin(santa.wavePhase) * 0.55 - 0.4;
+            const cosW = Math.cos(waveAngle);
+            const sinW = Math.sin(waveAngle);
+            const armSprite = getGlowDigitSprite('1', '#ff3b5c', 'rgba(244, 63, 94, 0.9)');
+            const gloveSprite = getGlowDigitSprite('0', '#ffffff', 'rgba(255, 255, 255, 0.95)');
+            for (let a = 0; a < SANTA_ARM.length; a++) {
+              const ax = SANTA_ARM[a][0];
+              const ay = SANTA_ARM[a][1];
+              const rx = ax * cosW - ay * sinW;
+              const ry = ax * sinW + ay * cosW;
+              ctx.drawImage(SANTA_ARM[a][2] === 'arm' ? armSprite : gloveSprite, -(-1.1 + rx) * facingDir * stepPx - half, (-0.5 + ry) * stepPx - half, drawSize, drawSize);
+            }
+            ctx.restore();
+          }
+        }
+
+        if (reindeerDust.length > 0) {
+          const dustSize = 11 * (72 / 34);
+          const dustHalf = dustSize * 0.5;
+          ctx.font = '700 12px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          for (let d = reindeerDust.length - 1; d >= 0; d--) {
+            const p = reindeerDust[d];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.life -= 0.024 * dt;
+            if (p.life <= 0) {
+              reindeerDust[d] = reindeerDust[reindeerDust.length - 1];
+              reindeerDust.pop();
+              dustPool.push(p);
+              continue;
+            }
+            ctx.globalAlpha = p.life * 0.9;
+            if (p.char === '1' || p.char === '0') {
+              ctx.drawImage(getGlowDigitSprite(p.char, p.color, p.color), p.x - dustHalf, p.y - dustHalf, dustSize, dustSize);
+            } else {
+              ctx.fillStyle = p.color;
+              ctx.fillText(p.char, p.x, p.y);
+            }
+          }
+        }
+
+        if (elapsed >= 2.15) {
+          const starT = Math.min(1, (elapsed - 2.15) / 0.45);
+          drawGlowingStar(ctx, centerX, centerY - treeHeight * 0.53, 18 * starT, 8 * starT, starT, 1 + 0.08 * Math.sin(elapsed * 5));
+        }
+
+        ctx.globalAlpha = 1;
+        christmasAnimId = requestAnimationFrame(renderChristmasFrame);
+      }
+
+      function startChristmasScene() {
+        stopChristmasScene();
+        xmasBadgeText.textContent = appConfig.xmasBadgeText;
+        xmasBadgeText.dataset.tone = christmasThemes[appConfig.xmasTheme] ? appConfig.xmasTheme : 'emerald';
+        xmasStatusText.textContent = appConfig.xmasStep1Text;
+        xmasContinueBtn.textContent = appConfig.xmasBtnText;
+
+        xmasStageRevealed = 0;
+        xmasNextWrapper.classList.remove('show');
+
+        treeRotationAngle = 0;
+        treeSpinVelocity = getBaseTreeSpinVelocity();
+        christmasStartTime = 0;
+        lastXmasFrameTime = 0;
+        isDraggingTree = false;
+
+        resizeChristmasCanvas();
+        buildChristmasTreeData();
+        christmasAnimId = requestAnimationFrame(renderChristmasFrame);
+      }
+
+      function stopChristmasScene() {
+        if (christmasAnimId) {
+          cancelAnimationFrame(christmasAnimId);
+          christmasAnimId = null;
+        }
+      }
+
+      function triggerReindeerJump() {
+        binaryReindeers.forEach((deer, idx) => {
+          deer.jumpBoost = idx === 0 ? 28 : 22;
+        });
+        if (binarySantaSleigh) binarySantaSleigh.jumpBoost = 22;
+      }
+
+      christmasCanvas.addEventListener('pointerdown', (e) => {
+        isDraggingTree = true;
+        lastDragX = e.clientX;
+        pointerDownX = e.clientX;
+        pointerDownTime = performance.now();
+        try { christmasCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDraggingTree) return;
+        const deltaX = e.clientX - lastDragX;
+        lastDragX = e.clientX;
+        treeRotationAngle += deltaX * 0.012;
+        treeSpinVelocity = deltaX * 0.008;
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!isDraggingTree) return;
+        isDraggingTree = false;
+        if (Math.abs(e.clientX - pointerDownX) < 10 && performance.now() - pointerDownTime < 300) triggerReindeerJump();
+      });
+
+      window.addEventListener('pointercancel', () => {
+        isDraggingTree = false;
+      });
+
+      xmasContinueBtn.addEventListener('click', () => {
+        if (xmasTransitionTimer) return;
+        christmasScreen.style.opacity = '0';
+        switchMusicMode('bridge');
+        xmasTransitionTimer = setTimeout(() => {
+          xmasTransitionTimer = null;
+          stopChristmasScene();
+          if (currentRole !== 'user') return;
+          hideScreen(christmasScreen);
+          bridgeScene.show();
+        }, 700);
+      });
+
+      // =========================================================
+      // 8. ซองจดหมาย → จดหมาย
+      // =========================================================
+      let letterTimers = [];
+      let letterTypeTimer = null;
+      let letterOpened = false;
+      let letterRunId = 0;
+      let letterSpans = [];
+      let penSpan = null;
+      let lastRevealedSpan = null;
+      let replayPending = false;
+
+      // ระบบเลื่อนตามข้อความ (ตัวควบคุมเดียว)
+      let autoFollow = true;
+      let lastUserScrollInput = 0;
+      let scrollAnimId = null;
+      let scrollTarget = 0;
+
+      function letterLater(ms, fn) {
+        letterTimers.push(setTimeout(fn, ms));
+      }
+
+      function clearLetterTimers() {
+        letterTimers.forEach((t) => clearTimeout(t));
+        letterTimers = [];
+        if (letterTypeTimer) {
+          clearTimeout(letterTypeTimer);
+          letterTypeTimer = null;
+        }
+      }
+
+      function cancelScrollAnim() {
+        if (scrollAnimId) {
+          cancelAnimationFrame(scrollAnimId);
+          scrollAnimId = null;
+        }
+      }
+
+      function smoothScrollTo(target) {
+        const max = Math.max(0, letterScroll.scrollHeight - letterScroll.clientHeight);
+        scrollTarget = Math.max(0, Math.min(max, target));
+        if (scrollAnimId) return;
+        const step = () => {
+          const cur = letterScroll.scrollTop;
+          const diff = scrollTarget - cur;
+          if (Math.abs(diff) < 1) {
+            letterScroll.scrollTop = scrollTarget;
+            scrollAnimId = null;
+            return;
+          }
+          let move = diff * 0.16;
+          if (Math.abs(move) < 1) move = Math.sign(diff);
+          letterScroll.scrollTop = cur + move;
+          scrollAnimId = requestAnimationFrame(step);
+        };
+        scrollAnimId = requestAnimationFrame(step);
+      }
+
+      function isCaretInView() {
+        if (!lastRevealedSpan) return true;
+        const r = lastRevealedSpan.getBoundingClientRect();
+        const s = letterScroll.getBoundingClientRect();
+        return r.bottom <= s.bottom + 6 && r.top >= s.top - 6;
+      }
+
+      // [FIX] รู้ว่าผู้ใช้กำลังเลื่อนเอง → หยุดดึงกลับ / เลื่อนกลับมาเห็นบรรทัดที่เขียนอยู่ → เลื่อนตามต่อ
+      const markUserScroll = () => {
+        lastUserScrollInput = performance.now();
+        cancelScrollAnim();
+      };
+      ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach((t) => letterScroll.addEventListener(t, markUserScroll, { passive: true }));
+      letterScroll.addEventListener('touchmove', () => { lastUserScrollInput = performance.now(); }, { passive: true });
+      letterScroll.addEventListener('scroll', () => {
+        if (performance.now() - lastUserScrollInput < 1800) autoFollow = isCaretInView();
+      }, { passive: true });
+
+      function followSpan(span) {
+        if (!autoFollow) return;
+        const r = span.getBoundingClientRect();
+        const s = letterScroll.getBoundingClientRect();
+        const margin = 64;
+        const overflow = r.bottom - (s.bottom - margin);
+        if (overflow > 0) {
+          const base = scrollAnimId ? scrollTarget : letterScroll.scrollTop;
+          smoothScrollTo(base + overflow + 6);
+        }
+      }
+
+      function scrollLetterToBottom() {
+        if (!autoFollow) return;
+        smoothScrollTo(letterScroll.scrollHeight);
+      }
+
+      function splitGraphemes(text) {
+        if (window.Intl && Intl.Segmenter) {
+          try {
+            const seg = new Intl.Segmenter('th', { granularity: 'grapheme' });
+            return Array.from(seg.segment(text), (s) => s.segment);
+          } catch (e) {}
+        }
+        const out = [];
+        const marks = /[\u0E31\u0E33-\u0E3A\u0E47-\u0E4E\u200D\uFE0F\u0300-\u036F]/;
+        Array.from(text).forEach((ch) => {
+          if (out.length && marks.test(ch)) out[out.length - 1] += ch;
+          else out.push(ch);
+        });
+        return out;
+      }
+
+      // [FIX] รอฟอนต์ลายมือก่อนเริ่มเขียน (รอไม่เกินเวลาที่กำหนด)
+      function waitForLetterFont(timeoutMs) {
+        if (!document.fonts || !document.fonts.load) return Promise.resolve();
+        const load = Promise.all([
+          document.fonts.load('400 16px "Mali"', 'กขaA'),
+          document.fonts.load('500 16px "Mali"', 'กขaA')
+        ]).catch(() => {});
+        if (!timeoutMs) return load;
+        return Promise.race([load, new Promise((res) => setTimeout(res, timeoutMs))]);
+      }
+
+      function hasLetterPhoto() {
+        return letterPhoto.style.display !== 'none';
+      }
+
+      // [FIX] เริ่มโหลดรูปความทรงจำและฟอนต์ล่วงหน้า
+      function preloadLetterAssets() {
+        const url = String(appConfig.letterGifUrl || '').trim();
+        if (url && letterGif.dataset.srcUrl !== url) {
+          letterGif.src = url;
+          letterGif.dataset.srcUrl = url;
+        }
+        waitForLetterFont(0);
+      }
+
+      function whenImageReady(img, timeoutMs) {
+        return new Promise((resolve) => {
+          if (img.complete && img.naturalWidth) {
+            resolve();
+            return;
+          }
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            img.removeEventListener('load', finish);
+            img.removeEventListener('error', finish);
+            resolve();
+          };
+          img.addEventListener('load', finish);
+          img.addEventListener('error', finish);
+          setTimeout(finish, timeoutMs);
+        });
+      }
+
+      letterPhoto.addEventListener('transitionend', (e) => {
+        if (e.propertyName === 'opacity' && letterPhoto.classList.contains('show')) letterPhoto.classList.add('settled');
+      });
+
+      function resetLetter() {
+        clearLetterTimers();
+        cancelScrollAnim();
+        letterRunId++;
+        letterOpened = false;
+        replayPending = false;
+        autoFollow = true;
+        penSpan = null;
+        lastRevealedSpan = null;
+        letterSpans = [];
+
+        envelopeEl.classList.remove('open', 'lift');
+        envPaper.style.visibility = '';
+        envStage.classList.remove('leave', 'appear', 'opening');
+        envStage.style.display = '';
+        void envStage.offsetWidth;
+        envStage.classList.add('appear');
+
+        envTitleEl.textContent = appConfig.envelopeTitle || defaultConfig.envelopeTitle;
+        const note = String(appConfig.envelopeNote || '').trim();
+        envNoteEl.textContent = note;
+        envNoteEl.style.display = note ? '' : 'none';
+
+        letterSheet.classList.add('is-hidden');
+        letterSheet.classList.remove('morphing');
+        letterSheet.style.cssText = '';
+
+        letterLines.textContent = '';
+        letterActions.classList.remove('show');
+
+        const url = String(appConfig.letterGifUrl || '').trim();
+        letterPhoto.classList.remove('show', 'settled');
+        letterPhoto.style.display = url ? '' : 'none';
+        letterPhoto.style.transitionDuration = `${clampNum(appConfig.letterGifFadeSec, 0.5, 10, 2.5)}s`;
+        preloadLetterAssets();
+        const cap = String(appConfig.letterGifCaption || '').trim();
+        letterGifCaption.textContent = cap;
+        letterGifCaption.style.display = cap ? '' : 'none';
+
+        const before = appConfig.letterGifMode === 'before';
+        letterPhoto.classList.toggle('before', before);
+        if (before) letterScroll.insertBefore(letterPhoto, letterLines);
+        else letterScroll.insertBefore(letterPhoto, letterActions);
+
+        letterScroll.scrollTop = 0;
+      }
+
+      envStage.addEventListener('animationend', (e) => {
+        if (e.animationName === 'envAppear') envStage.classList.remove('appear');
+      });
+
+      function morphPaperToSheet() {
+        const from = envPaper.getBoundingClientRect();
+        const envRect = envelopeEl.getBoundingClientRect();
+
+        envStage.classList.remove('appear');
+        letterSheet.classList.remove('is-hidden');
+        letterSheet.classList.add('morphing');
+        letterSheet.style.transition = 'none';
+        letterSheet.style.transform = 'none';
+        letterSheet.style.opacity = '0';
+        const to = letterSheet.getBoundingClientRect();
+        letterScroll.scrollTop = 0;
+
+        if (prefersReducedMotion() || !to.width || !from.width) {
+          envPaper.style.visibility = 'hidden';
+          envStage.classList.add('leave');
+          requestAnimationFrame(() => {
+            letterSheet.style.transition = 'opacity 0.6s ease';
+            letterSheet.style.opacity = '1';
+          });
+          return;
+        }
+
+        const sx = from.width / to.width;
+        const sy = from.height / to.height;
+        const dx = from.left - to.left;
+        const dy = from.top - to.top;
+        const visibleBottom = envRect.top + envRect.height * 0.5;
+        const hiddenPct = clampNum((from.bottom - visibleBottom) / from.height, 0, 0.95, 0) * 100;
+
+        letterSheet.style.willChange = 'transform';
+        letterSheet.style.transformOrigin = '0 0';
+        letterSheet.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+        letterSheet.style.clipPath = `inset(-20px -20px ${hiddenPct}% -20px)`;
+        letterSheet.style.opacity = '1';
+        envPaper.style.visibility = 'hidden';
+        void letterSheet.offsetWidth;
+
+        requestAnimationFrame(() => {
+          letterSheet.style.transition = 'transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), clip-path 0.6s ease-out';
+          letterSheet.style.transform = 'none';
+          letterSheet.style.clipPath = 'inset(-20px -20px -20px -20px)';
+          envStage.classList.add('leave');
+        });
+      }
+
+      function showLetterPhoto(scrollToIt) {
+        if (!hasLetterPhoto()) return;
+        const runId = letterRunId;
+        whenImageReady(letterGif, 4000).then(() => {
+          if (runId !== letterRunId) return;
+          letterPhoto.classList.add('show');
+          if (scrollToIt) letterLater(250, scrollLetterToBottom);
+        });
+      }
+
+      function openLetter() {
+        if (letterOpened) return;
+        letterOpened = true;
+        playSoundEffect('paper');
+
+        envStage.classList.add('opening');
+        envelopeEl.classList.add('open');
+        letterLater(700, () => envelopeEl.classList.add('lift'));
+        letterLater(1750, morphPaperToSheet);
+        letterLater(2950, () => {
+          envStage.style.display = 'none';
+          letterSheet.style.transition = '';
+          letterSheet.style.clipPath = 'none';
+          letterSheet.style.transformOrigin = '';
+          letterSheet.style.willChange = '';
+          letterSheet.classList.remove('morphing'); // เงาใหญ่ค่อย ๆ กลับมา
+        });
+
+        const startDelay = clampNum(appConfig.letterStartDelaySec, 0, 10, 1) * 1000;
+        const gifDelay = clampNum(appConfig.letterGifDelaySec, 0, 20, 1) * 1000;
+        const fadeMs = clampNum(appConfig.letterGifFadeSec, 0.5, 10, 2.5) * 1000;
+        let typingAt = 2950 + startDelay;
+
+        if (appConfig.letterGifMode === 'before' && hasLetterPhoto()) {
+          letterLater(2950 + gifDelay, () => showLetterPhoto(false));
+          typingAt = 2950 + gifDelay + fadeMs * 0.6 + startDelay;
+        }
+
+        const runId = letterRunId;
+        letterLater(typingAt, () => startLetterTyping(runId));
+      }
+
+      function buildLetterSpans(text) {
+        const frag = document.createDocumentFragment();
+        letterSpans = splitGraphemes(text).map((ch) => {
+          const s = document.createElement('span');
+          s.className = 'lc';
+          s.textContent = ch;
+          frag.appendChild(s);
+          return s;
+        });
+        letterLines.textContent = '';
+        letterLines.appendChild(frag);
+      }
+
+      function startLetterTyping(runId) {
+        waitForLetterFont(2500).then(() => {
+          if (runId !== letterRunId) return;
+
+          const text = String(appConfig.letterText || defaultConfig.letterText).replace(/\r\n?/g, '\n');
+          buildLetterSpans(text);
+
+          const speed = clampNum(appConfig.letterSpeedMs, 15, 400, 85);
+          const pause = clampNum(appConfig.letterPauseMs, 0, 3000, 600);
+          let i = 0;
+
+          const step = () => {
+            if (runId !== letterRunId) return;
+            if (i >= letterSpans.length) {
+              letterTypeTimer = null;
+              finishLetterTyping(runId);
+              return;
+            }
+            const span = letterSpans[i++];
+            const ch = span.textContent;
+            span.classList.add('on');
+
+            if (ch.trim()) {
+              if (penSpan) penSpan.classList.remove('pen');
+              span.classList.add('pen');
+              penSpan = span;
+              lastRevealedSpan = span;
+              followSpan(span);
+            }
+
+            let delay = speed;
+            if (ch === '\n') delay += pause;
+            else if (/[.!?…]/.test(ch)) delay += pause * 0.8;
+            else if (/[,，]/.test(ch)) delay += pause * 0.4;
+            else if (ch === ' ') delay += pause * 0.3;
+
+            letterTypeTimer = setTimeout(step, delay);
+          };
+
+          step();
+        });
+      }
+
+      function finishLetterTyping(runId) {
+        if (penSpan) penSpan.classList.remove('pen');
+        penSpan = null;
+
+        const gifDelay = clampNum(appConfig.letterGifDelaySec, 0, 20, 1) * 1000;
+        const fadeMs = clampNum(appConfig.letterGifFadeSec, 0.5, 10, 2.5) * 1000;
+        let actionsAt = 1200;
+
+        if (appConfig.letterGifMode !== 'before' && hasLetterPhoto()) {
+          letterLater(gifDelay, () => showLetterPhoto(true));
+          actionsAt = gifDelay + fadeMs * 0.8;
+        }
+
+        letterLater(actionsAt, () => {
+          if (runId !== letterRunId) return;
+          letterActions.classList.add('show');
+          letterLater(250, scrollLetterToBottom);
+        });
+      }
+
+      function showSuccessScreen() {
+        setTheme('letter');
+        resetLetter();
+        fadeInScreen(successScreen);
+      }
+
+      envelopeEl.addEventListener('click', openLetter);
+      envelopeEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openLetter();
+        }
+      });
+
+      // [FIX] กดซ้ำรัว ๆ ไม่ได้ และยกเลิกได้ถ้าเปลี่ยนหน้า
+      letterReplayBtn.addEventListener('click', () => {
+        if (replayPending) return;
+        replayPending = true;
+        clearLetterTimers();
+        cancelScrollAnim();
+        letterRunId++;
+        letterSheet.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        letterSheet.style.opacity = '0';
+        letterSheet.style.transform = 'translateY(20px) scale(0.98)';
+        uiLater(650, resetLetter);
+      });
+
+      $('letter-restart-btn').addEventListener('click', () => {
+        enterRole('user');
+      });
+
+      // =========================================================
+      // 9. นำค่าตั้งไปแสดงผล
+      // =========================================================
+      function applyConfigToUI() {
+        const cleanTitle = String(appConfig.questionTitle || '').replace(/\s*💖\s*$/u, '');
+        questionTitleEl.innerHTML = `${escapeHtml(cleanTitle)} <span class="animate-heartbeat">💖</span>`;
+        questionGifEl.src = appConfig.questionGif || defaultConfig.questionGif;
+        yesBtn.textContent = appConfig.yesBtnText;
+        noBtn.textContent = appConfig.noBtnText;
+        laughEmojiBtn.textContent = appConfig.laughEmoji || '😂';
+        xmasBadgeText.textContent = appConfig.xmasBadgeText;
+        xmasContinueBtn.textContent = appConfig.xmasBtnText;
+
+        const soundHint = String(appConfig.soundHintText || '').trim();
+        introSoundHint.textContent = soundHint;
+        introSoundHint.style.display = soundHint ? '' : 'none';
+      }
+
+      // =========================================================
+      // 10. Login และสลับ User / Admin
+      // =========================================================
+      function hideAllScreens() {
+        stopChristmasScene();
+        clearYesPanicTimers();
+        clearUiTimers();
+        clearLetterTimers();
+        cancelScrollAnim();
+        letterRunId++;
+        replayPending = false;
+        introScene.hide();
+        bridgeScene.hide();
+        hidePrelude();
+        resetChristmasRevealStyles();
+        if (xmasTransitionTimer) {
+          clearTimeout(xmasTransitionTimer);
+          xmasTransitionTimer = null;
+        }
+        hideScreen(loginScreen);
+        hideScreen(christmasScreen);
+        hideScreen(questionScreen);
+        hideScreen(successScreen);
+        adminScreen.classList.add('hidden');
+      }
+
+      function showFloatingButtons(show) {
+        switchUserBtn.classList.toggle('hidden', !show);
+        musicToggleBtn.classList.toggle('hidden', !show);
+      }
+
+      function exitAdminScroll() {
+        document.documentElement.classList.remove('admin-scroll-mode');
+        document.body.classList.remove('admin-scroll-mode');
+        window.scrollTo(0, 0);
+      }
+
+      function enterRole(role) {
+        currentRole = role;
+        loginError.classList.add('hidden');
+        hideAllScreens();
+        showFloatingButtons(true);
+
+        if (role === 'admin') {
+          setTheme('lux');
+          yesBtn.style.display = 'none';
+          noBtn.style.display = 'none';
+          document.documentElement.classList.add('admin-scroll-mode');
+          document.body.classList.add('admin-scroll-mode');
+          currentRoleLabel.textContent = 'Admin (สลับผู้ใช้)';
+          populateAdminForm();
+          adminScreen.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        } else {
+          exitAdminScroll();
+          currentRoleLabel.textContent = 'สลับผู้ใช้';
+          applyConfigToUI();
+          resetExperienceState();
+          introScene.show();
+          switchMusicMode('intro'); // เรียกตอนแตะ "เข้าสู่ระบบ" → iOS ยอมให้เล่นเสียง
+        }
+      }
+
+      function showLoginScreen() {
+        currentRole = null;
+        userMutedMusic = false;
+        stopBackgroundMusic();
+        hideAllScreens();
+        setTheme('lux');
+        loginCard.classList.remove('lux-shake');
+        loginError.classList.add('hidden');
+        yesBtn.style.display = 'none';
+        noBtn.style.display = 'none';
+        exitAdminScroll();
+        showFloatingButtons(false);
+        loginUsernameInput.value = '';
+        fadeInScreen(loginScreen);
+      }
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = loginUsernameInput.value.replace(/[\s\u00A0\u200B-\u200D\uFEFF]/g, '').toLowerCase();
+        if (username === 'admin') {
+          enterRole('admin');
+        } else if (username === 'user') {
+          loginUsernameInput.blur();
+          enterRole('user');
+        } else {
+          loginError.classList.remove('hidden');
+          loginCard.classList.remove('lux-shake');
+          void loginCard.offsetWidth;
+          loginCard.classList.add('lux-shake');
+          loginUsernameInput.select();
+        }
+      });
+
+      switchUserBtn.addEventListener('click', showLoginScreen);
+
+      // =========================================================
+      // 11. หน้า Admin
+      // =========================================================
+      // [id ช่อง, ชื่อค่า, ชนิด]  text = ว่างแล้วใช้ค่าเริ่มต้น | opt = เว้นว่างได้ | num = ตัวเลข
+      const FORM_FIELDS = [
+        ['cfg-intro-text1', 'introText1', 'opt'],
+        ['cfg-intro-text2', 'introText2', 'opt'],
+        ['cfg-intro-text3', 'introText3', 'opt'],
+        ['cfg-intro-phase-sec', 'introPhaseSec', 'num'],
+        ['cfg-intro-btn-text', 'introBtnText', 'text'],
+        ['cfg-intro-custom-mp3', 'introCustomMp3Url', 'opt'],
+        ['cfg-sound-hint', 'soundHintText', 'opt'],
+        ['cfg-prelude-delay-sec', 'preludeDelaySec', 'num'],
+        ['cfg-prelude-reveal-sec', 'preludeRevealSec', 'num'],
+        ['cfg-prelude-text', 'preludeText', 'opt'],
+        ['cfg-xmas-custom-mp3', 'xmasCustomMp3Url', 'opt'],
+        ['cfg-xmas-spin-speed', 'xmasSpinSpeed', 'text'],
+        ['cfg-xmas-badge', 'xmasBadgeText', 'text'],
+        ['cfg-xmas-btn-text', 'xmasBtnText', 'text'],
+        ['cfg-xmas-step1', 'xmasStep1Text', 'text'],
+        ['cfg-xmas-step2', 'xmasStep2Text', 'text'],
+        ['cfg-xmas-step3', 'xmasStep3Text', 'text'],
+        ['cfg-bridge-text1', 'bridgeText1', 'opt'],
+        ['cfg-bridge-text2', 'bridgeText2', 'opt'],
+        ['cfg-bridge-text3', 'bridgeText3', 'opt'],
+        ['cfg-bridge-phase-sec', 'bridgePhaseSec', 'num'],
+        ['cfg-bridge-btn-text', 'bridgeBtnText', 'text'],
+        ['cfg-bridge-custom-mp3', 'bridgeCustomMp3Url', 'opt'],
+        ['cfg-question-title', 'questionTitle', 'text'],
+        ['cfg-yes-btn', 'yesBtnText', 'text'],
+        ['cfg-no-btn', 'noBtnText', 'text'],
+        ['cfg-yes-panic-text', 'yesPanicText', 'text'],
+        ['cfg-laugh-emoji', 'laughEmoji', 'text'],
+        ['cfg-emoji-hint-text', 'emojiHintText', 'text'],
+        ['input-question-gif', 'questionGif', 'text'],
+        ['cfg-custom-mp3', 'customMp3Url', 'opt'],
+        ['cfg-envelope-title', 'envelopeTitle', 'text'],
+        ['cfg-envelope-note', 'envelopeNote', 'opt'],
+        ['cfg-letter-text', 'letterText', 'text'],
+        ['cfg-letter-speed', 'letterSpeedMs', 'num'],
+        ['cfg-letter-pause', 'letterPauseMs', 'num'],
+        ['cfg-letter-start-delay', 'letterStartDelaySec', 'num'],
+        ['cfg-letter-gif', 'letterGifUrl', 'opt'],
+        ['cfg-letter-gif-caption', 'letterGifCaption', 'opt'],
+        ['cfg-letter-gif-mode', 'letterGifMode', 'text'],
+        ['cfg-letter-gif-delay', 'letterGifDelaySec', 'num'],
+        ['cfg-letter-gif-fade', 'letterGifFadeSec', 'num']
+      ];
+
+      function pickKnownKeys(obj) {
+        const safe = {};
+        Object.keys(defaultConfig).forEach((k) => {
+          if (obj && typeof obj[k] === typeof defaultConfig[k]) safe[k] = obj[k];
+        });
+        return safe;
+      }
+
+      function loadConfigFromStorage() {
+        try {
+          const saved = window.localStorage && window.localStorage.getItem(STORAGE_KEY);
+          if (saved) appConfig = { ...defaultConfig, ...pickKnownKeys(JSON.parse(saved)) };
+        } catch (err) {
+          appConfig = { ...defaultConfig };
+        }
+      }
+
+      function saveConfigToStorage() {
+        try {
+          if (window.localStorage) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+        } catch (err) {}
+      }
+
+      function encodeConfig(cfg) {
+        const diff = {};
+        Object.keys(defaultConfig).forEach((k) => {
+          if (cfg[k] !== defaultConfig[k]) diff[k] = cfg[k];
+        });
+        const bytes = new TextEncoder().encode(JSON.stringify(diff));
+        let bin = '';
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function decodeConfig(str) {
+        try {
+          let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+          const parsed = JSON.parse(new TextDecoder().decode(bytes));
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function loadConfigFromUrlHash() {
+        const match = location.hash.match(/[#&]cfg=([^&]+)/);
+        if (!match) return false;
+        const parsed = decodeConfig(match[1]);
+        if (!parsed) return false;
+        appConfig = { ...defaultConfig, ...pickKnownKeys(parsed) };
+        return true;
+      }
+
+      function buildShareLink() {
+        return `${location.href.split('#')[0]}#cfg=${encodeConfig(appConfig)}`;
+      }
+
+      let adminToastTimer = null;
+      function showAdminToast(message) {
+        const toast = $('admin-toast');
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        clearTimeout(adminToastTimer);
+        adminToastTimer = setTimeout(() => toast.classList.add('hidden'), 2500);
+      }
+
+      function renderGifPresetGrid(containerId, list, inputEl, previewEl) {
+        const container = $(containerId);
+        if (!container) return;
+        container.textContent = '';
+        list.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'adm-chip adm-preset';
+          if (inputEl.value.trim() === item.url) btn.classList.add('admin-choice-active');
+          const img = document.createElement('img');
+          img.src = item.url;
+          img.alt = item.label;
+          img.loading = 'lazy';
+          const label = document.createElement('span');
+          label.textContent = item.label;
+          btn.appendChild(img);
+          btn.appendChild(label);
+          btn.addEventListener('click', () => {
+            inputEl.value = item.url;
+            previewEl.src = item.url;
+            container.querySelectorAll('button').forEach((b) => b.classList.remove('admin-choice-active'));
+            btn.classList.add('admin-choice-active');
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function highlightSelectedCards() {
+        const mark = (selector, dataKey, value) => {
+          document.querySelectorAll(selector).forEach((card) => card.classList.toggle('admin-choice-active', card.dataset[dataKey] === value));
+        };
+        mark('.intro-melody-card', 'introMelody', appConfig.introMelodyId);
+        mark('.bridge-melody-card', 'bridgeMelody', appConfig.bridgeMelodyId);
+        mark('.xmas-melody-card', 'xmasMelody', appConfig.xmasMelodyId);
+        mark('.xmas-theme-card', 'xmasTheme', appConfig.xmasTheme);
+        mark('.melody-card', 'melody', appConfig.melodyId);
+      }
+
+      function populateAdminForm() {
+        FORM_FIELDS.forEach(([id, key]) => {
+          const el = $(id);
+          if (el) el.value = appConfig[key] == null ? '' : String(appConfig[key]);
+        });
+        const qInput = $('input-question-gif');
+        const qPreview = $('preview-question-gif');
+        qPreview.src = appConfig.questionGif || '';
+        renderGifPresetGrid('preset-question-gifs', gifPresets.question, qInput, qPreview);
+        $('preview-letter-gif').src = appConfig.letterGifUrl || '';
+        highlightSelectedCards();
+      }
+
+      function readAdminFormToConfig() {
+        FORM_FIELDS.forEach(([id, key, type]) => {
+          const el = $(id);
+          if (!el) return;
+          const v = String(el.value || '').trim();
+          if (type === 'num') {
+            const n = parseFloat(v);
+            appConfig[key] = Number.isFinite(n) ? n : defaultConfig[key];
+          } else if (type === 'opt') {
+            appConfig[key] = v;
+          } else {
+            appConfig[key] = v || defaultConfig[key];
+          }
+        });
+        saveConfigToStorage();
+        prefetchMusicChecks();
+      }
+
+      $('input-question-gif').addEventListener('input', (e) => {
+        const v = e.target.value.trim();
+        if (v) $('preview-question-gif').src = v;
+      });
+
+      $('cfg-letter-gif').addEventListener('input', (e) => {
+        $('preview-letter-gif').src = e.target.value.trim();
+      });
+
+      function bindMelodyCards(selector, dataKey, configKey, mode) {
+        document.querySelectorAll(selector).forEach((card) => {
+          card.addEventListener('click', () => {
+            appConfig[configKey] = card.dataset[dataKey];
+            highlightSelectedCards();
+            if (isMusicPlaying && activeMusicMode === mode) startBackgroundMusic(mode);
+          });
+        });
+      }
+
+      bindMelodyCards('.intro-melody-card', 'introMelody', 'introMelodyId', 'intro');
+      bindMelodyCards('.bridge-melody-card', 'bridgeMelody', 'bridgeMelodyId', 'bridge');
+      bindMelodyCards('.xmas-melody-card', 'xmasMelody', 'xmasMelodyId', 'xmas');
+      bindMelodyCards('.melody-card', 'melody', 'melodyId', 'love');
+
+      document.querySelectorAll('.xmas-theme-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          appConfig.xmasTheme = card.dataset.xmasTheme;
+          highlightSelectedCards();
+        });
+      });
+
+      function bindTestMusicBtn(id, mode) {
+        $(id).addEventListener('click', () => {
+          readAdminFormToConfig();
+          if (isMusicPlaying && activeMusicMode === mode) {
+            stopBackgroundMusic();
+          } else {
+            userMutedMusic = false;
+            startBackgroundMusic(mode);
+          }
+        });
+      }
+
+      bindTestMusicBtn('admin-test-intro-music-btn', 'intro');
+      bindTestMusicBtn('admin-test-xmas-music-btn', 'xmas');
+      bindTestMusicBtn('admin-test-bridge-music-btn', 'bridge');
+      bindTestMusicBtn('admin-test-music-btn', 'love');
+
+      $('admin-save-btn').addEventListener('click', () => {
+        readAdminFormToConfig();
+        if (/[#&]cfg=/.test(location.hash)) history.replaceState(null, '', buildShareLink());
+        showAdminToast('✅ บันทึกการตั้งค่าเรียบร้อยแล้ว!');
+      });
+
+      $('admin-reset-btn').addEventListener('click', () => {
+        appConfig = { ...defaultConfig };
+        saveConfigToStorage();
+        populateAdminForm();
+        if (/[#&]cfg=/.test(location.hash)) history.replaceState(null, '', location.href.split('#')[0]);
+        showAdminToast('↺ รีเซ็ตกลับเป็นค่าเริ่มต้นเรียบร้อยแล้ว!');
+      });
+
+      $('admin-copy-link-btn').addEventListener('click', async () => {
+        readAdminFormToConfig();
+        const link = buildShareLink();
+        let copied = false;
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(link);
+            copied = true;
+          }
+        } catch (e) {}
+        if (copied) showAdminToast('🔗 คัดลอกลิงก์แล้ว ส่งให้แฟนได้เลย!');
+        else window.prompt('คัดลอกลิงก์นี้ส่งให้แฟนได้เลย:', link);
+      });
+
+      $('admin-preview-user-btn').addEventListener('click', () => {
+        readAdminFormToConfig();
+        userMutedMusic = false;
+        enterRole('user');
+      });
+
+      $('admin-preview-letter-btn').addEventListener('click', () => {
+        readAdminFormToConfig();
+        currentRole = 'user';
+        hideAllScreens();
+        exitAdminScroll();
+        showFloatingButtons(true);
+        currentRoleLabel.textContent = 'สลับผู้ใช้';
+        applyConfigToUI();
+        resetExperienceState();
+        yesBtn.style.display = 'none';
+        noBtn.style.display = 'none';
+        userMutedMusic = false;
+        switchMusicMode('love');
+        showSuccessScreen();
+      });
+
+      // =========================================================
+      // 12. ลูกเล่นหน้าคำถาม
+      // =========================================================
+      const noBtnTeasingTexts = [
+        'แน่ใจนะ? 🥺',
+        'กดไม่โดนหรอก 😜',
+        'ว้ายย หนีทัน!',
+        'ปุ่มนี้เสียแล้วนะ 🙈',
+        'ลองกดปุ่มอื่นดูไหม 💕',
+        'เร็วกว่านี้หน่อย 🏃💨',
+        'ในใจเรา ไม่มีตัวเลือกนี้ 😌',
+        'ตอบผิดได้ แต่ห้ามหนีนะ',
+        'ไม่ยอมให้กดง่าย ๆ หรอก!'
+      ];
+
+      let isYesBtnPanicking = false;
+      let isYesBtnFlownOut = false;
+      let isYesBtnDetached = false;
+      let yesPanicTimers = [];
+
+      let isNoBtnDetached = false;
+      let noBtnDodgeIndex = 0;
+      let isNoBtnDodging = false;
+
+      let laughEmojiScale = 0.18;
+      let isLaughEmojiShown = false;
+      let lastEmojiGrowTime = 0;
+
+      function clearYesPanicTimers() {
+        yesPanicTimers.forEach((t) => clearTimeout(t));
+        yesPanicTimers = [];
+      }
+
+      function handleYesButtonPanic(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        if (isYesBtnPanicking || isYesBtnFlownOut) return;
+        isYesBtnPanicking = true;
+
+        ensureLoveMusic();
+
+        const startRect = yesBtn.getBoundingClientRect();
+        yesBtn.textContent = appConfig.yesPanicText || 'ว้ายย!! 😱';
+        yesBtn.classList.add('animate-startled-shake');
+        playSoundEffect('boing');
+
+        let currentStep = 0;
+
+        yesPanicTimers.push(setTimeout(() => {
+          yesBtn.classList.remove('animate-startled-shake');
+
+          if (!isYesBtnDetached) {
+            isYesBtnDetached = true;
+            document.body.appendChild(yesBtn);
+            yesBtn.style.position = 'fixed';
+            yesBtn.style.margin = '0';
+            yesBtn.style.left = `${Math.round(startRect.left)}px`;
+            yesBtn.style.top = `${Math.round(startRect.top)}px`;
+            void yesBtn.offsetWidth;
+          }
+
+          yesBtn.classList.add('yes-panic-transition');
+
+          function bounceNextPoint() {
+            if (currentStep < 4) {
+              const { x, y } = getRandomScreenCoord(yesBtn.offsetWidth, yesBtn.offsetHeight);
+              const tilt = (currentStep % 2 === 0 ? 1 : -1) * (14 + currentStep * 4);
+              yesBtn.style.left = `${x}px`;
+              yesBtn.style.top = `${y}px`;
+              yesBtn.style.transform = `rotate(${tilt}deg) scale(${1 + currentStep * 0.04})`;
+              playSoundEffect('boing');
+              currentStep++;
+              yesPanicTimers.push(setTimeout(bounceNextPoint, 270));
+            } else {
+              yesBtn.classList.remove('yes-panic-transition');
+              yesBtn.style.transform = '';
+              void yesBtn.offsetWidth;
+              yesBtn.classList.add('animate-fly-out-panic');
+              playSoundEffect('flyout');
+
+              yesPanicTimers.push(setTimeout(() => {
+                yesBtn.style.display = 'none';
+                isYesBtnPanicking = false;
+                isYesBtnFlownOut = true;
+                yesPanicTimers.push(setTimeout(growLaughEmojiButton, 900));
+              }, 700));
+            }
+          }
+
+          bounceNextPoint();
+        }, 320));
+      }
+
+      yesBtn.addEventListener('touchstart', handleYesButtonPanic, { passive: false });
+      yesBtn.addEventListener('click', handleYesButtonPanic);
+
+      function growLaughEmojiButton() {
+        if (!isYesBtnFlownOut) return;
+        const now = performance.now();
+        if (now - lastEmojiGrowTime < 140) return;
+        lastEmojiGrowTime = now;
+
+        if (!isLaughEmojiShown) {
+          isLaughEmojiShown = true;
+          laughEmojiBtn.classList.remove('hidden');
+          laughEmojiBtn.style.transform = 'scale(0.22)';
+          requestAnimationFrame(() => {
+            laughEmojiBtn.style.opacity = '1';
+            laughEmojiScale = 1;
+            laughEmojiBtn.style.transform = 'scale(1)';
+          });
+          teaseCaption.textContent = appConfig.emojiHintText;
+          teaseCaption.style.opacity = '1';
+        } else {
+          laughEmojiScale = Math.min(laughEmojiScale + 0.12, 2.2);
+          laughEmojiBtn.style.transform = `scale(${laughEmojiScale})`;
+        }
+      }
+
+      function handleNoButtonDodge(e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        ensureLoveMusic();
+        growLaughEmojiButton();
+
+        if (isNoBtnDodging) return;
+        isNoBtnDodging = true;
+
+        noBtn.style.opacity = '0';
+        noBtn.style.transform = 'scale(0.3)';
+
+        uiLater(110, () => {
+          if (noBtn.style.display === 'none') {
+            isNoBtnDodging = false;
+            return;
+          }
+          if (!isNoBtnDetached) {
+            isNoBtnDetached = true;
+            document.body.appendChild(noBtn);
+            noBtn.style.position = 'fixed';
+            noBtn.style.margin = '0';
+          }
+
+          noBtn.textContent = noBtnTeasingTexts[noBtnDodgeIndex % noBtnTeasingTexts.length];
+          noBtnDodgeIndex++;
+
+          const { x, y } = getRandomScreenCoord(noBtn.offsetWidth, noBtn.offsetHeight, [laughEmojiBtn, yesBtn]);
+          noBtn.style.left = `${x}px`;
+          noBtn.style.top = `${y}px`;
+          void noBtn.offsetWidth;
+
+          noBtn.style.opacity = '1';
+          noBtn.style.transform = `scale(${Math.max(0.62, 1 - noBtnDodgeIndex * 0.035)})`;
+
+          uiLater(95, () => {
+            isNoBtnDodging = false;
+          });
+        });
+      }
+
+      noBtn.addEventListener('mouseenter', handleNoButtonDodge);
+      noBtn.addEventListener('touchstart', handleNoButtonDodge, { passive: false });
+      noBtn.addEventListener('click', handleNoButtonDodge);
+
+      window.addEventListener('mousemove', (e) => {
+        if (questionScreen.classList.contains('hidden')) return;
+        if (noBtn.style.display === 'none') return;
+        const rect = noBtn.getBoundingClientRect();
+        if (Math.hypot(e.clientX - (rect.left + rect.width / 2), e.clientY - (rect.top + rect.height / 2)) < 75) handleNoButtonDodge();
+      }, { passive: true });
+
+      laughEmojiBtn.addEventListener('click', () => {
+        yesBtn.style.display = 'none';
+        noBtn.style.display = 'none';
+        showSuccessScreen();
+        uiLater(1100, () => {
+          if (currentRole === 'user') hideScreen(questionScreen);
+        });
+      });
+
+      window.addEventListener('resize', () => {
+        if (isNoBtnDetached && noBtn.style.display !== 'none') {
+          const { width: vw, height: vh } = getSafeViewport();
+          const curL = parseFloat(noBtn.style.left) || 22;
+          const curT = parseFloat(noBtn.style.top) || 64;
+          noBtn.style.left = `${Math.min(Math.max(22, curL), Math.max(22, vw - noBtn.offsetWidth - 22))}px`;
+          noBtn.style.top = `${Math.min(Math.max(64, curT), Math.max(64, vh - noBtn.offsetHeight - 42))}px`;
+        }
+        if (!christmasScreen.classList.contains('hidden')) resizeChristmasCanvas();
+      });
+
+      function resetExperienceState() {
+        clearYesPanicTimers();
+
+        isYesBtnPanicking = false;
+        isYesBtnFlownOut = false;
+        isYesBtnDetached = false;
+
+        yesBtn.style.display = '';
+        yesBtn.style.position = '';
+        yesBtn.style.left = '';
+        yesBtn.style.top = '';
+        yesBtn.style.margin = '';
+        yesBtn.style.transform = '';
+        yesBtn.style.opacity = '1';
+        yesBtn.classList.remove('yes-panic-transition', 'animate-startled-shake', 'animate-fly-out-panic');
+        yesBtn.textContent = appConfig.yesBtnText;
+
+        isNoBtnDetached = false;
+        noBtnDodgeIndex = 0;
+        isNoBtnDodging = false;
+
+        noBtn.style.display = '';
+        noBtn.style.position = '';
+        noBtn.style.left = '';
+        noBtn.style.top = '';
+        noBtn.style.margin = '';
+        noBtn.style.transform = 'scale(1)';
+        noBtn.style.opacity = '1';
+        noBtn.textContent = appConfig.noBtnText;
+
+        buttonsWrapper.insertBefore(yesBtn, laughEmojiBtn);
+        buttonsWrapper.insertBefore(noBtn, laughEmojiBtn);
+
+        laughEmojiScale = 0.18;
+        isLaughEmojiShown = false;
+        lastEmojiGrowTime = 0;
+        laughEmojiBtn.classList.add('hidden');
+        laughEmojiBtn.style.opacity = '0';
+        laughEmojiBtn.style.transform = 'scale(0.18)';
+        laughEmojiBtn.textContent = appConfig.laughEmoji || '😂';
+
+        teaseCaption.style.opacity = '0';
+      }
+
+      // =========================================================
+      // เริ่มต้น
+      // =========================================================
+      loadConfigFromStorage();
+      loadConfigFromUrlHash();
+      applyConfigToUI();
+      prefetchMusicChecks(); // ตรวจล่วงหน้าตอนแฟนยังอยู่หน้าล็อกอิน
+      yesBtn.style.display = 'none';
+      noBtn.style.display = 'none';
+    })();
+  </script>
+</body>
+</html>
