@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Monkey</title>
   <meta name="description" content="Private members lounge — by invitation only.">
-  <meta property="og:title" content="Maison Soleil">
+  <meta property="og:title" content="Monkey">
   <meta property="og:description" content="Private Collection · Members Only">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#050403">
@@ -497,7 +497,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     input, textarea, select { user-select: text; -webkit-user-select: text; }
 
     .lux-serif { font-family: 'Cormorant Garamond', 'Prompt', serif; }
-    .lux-thai { font-family: 'Prompt', sans-serif; }
+    .lux-thai { font-family: 'Prompt', sans-serif; letter-spacing: normal; }
 
     /* หน้าจอแต่ละหน้า */
     .screen {
@@ -676,14 +676,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       animation: goldShine 7s linear 2; /* วิ่ง 2 รอบแล้วหยุด ไม่วาดใหม่ตลอดเวลา */
     }
     @keyframes goldShine { to { background-position: 200% center; } }
-    .lux-sub { font-size: 0.75rem; font-weight: 300; letter-spacing: 0.025em; color: #a8a29e; }
+    .lux-sub { font-size: 0.75rem; font-weight: 300; color: #a8a29e; }
 
     .lux-sep { display: flex; align-items: center; gap: 0.75rem; margin: 1.5rem 0; }
     .lux-sep .lux-divider { flex: 1; }
     .lux-sep-star { color: rgba(252, 211, 77, 0.7); font-size: 10px; }
 
     .login-form { display: grid; gap: 1rem; text-align: left; }
-    .lux-label { display: block; font-size: 11px; letter-spacing: 0.18em; color: rgba(254, 243, 199, 0.55); margin-bottom: 0.5rem; }
+    .lux-label { display: block; font-size: 12px; color: rgba(254, 243, 199, 0.55); margin-bottom: 0.5rem; }
     .lux-input {
       width: 100%;
       padding: 0.875rem 1rem;
@@ -692,10 +692,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid rgba(212, 175, 55, 0.24);
       color: #f5efe0;
-      letter-spacing: 0.06em;
       transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
-    .lux-input::placeholder { color: rgba(245, 239, 224, 0.28); }
+    .lux-input::placeholder { letter-spacing: normal; color: rgba(245, 239, 224, 0.28); }
     .lux-input:focus {
       outline: none;
       border-color: rgba(246, 226, 122, 0.7);
@@ -715,9 +714,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .lux-btn {
       width: 100%;
       padding: 0.875rem;
-      font-size: 0.875rem;
+      font-size: 1rem;
       font-weight: 600;
-      letter-spacing: 0.3em;
       border-radius: 0.75rem;
       color: #1a1408;
       background: linear-gradient(120deg, #8a6a1f 0%, #d9b44a 30%, #f8e7a1 50%, #d9b44a 70%, #8a6a1f 100%);
@@ -728,9 +726,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     .lux-btn:hover { background-position: right center; box-shadow: 0 14px 38px rgba(212, 175, 55, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
     .lux-btn:active { transform: scale(0.98); }
-    .login-hint { margin-top: 1.5rem; font-size: 11px; color: #78716c; }
-    .login-hint span { color: rgba(253, 230, 138, 0.8); letter-spacing: 0.2em; }
-    .login-foot { margin-top: 0.75rem; font-size: 10px; letter-spacing: 0.4em; color: #57534e; }
+    .login-hint { margin-top: 1.5rem; font-size: 12px; color: #78716c; }
+    .login-hint span { color: rgba(253, 230, 138, 0.8); }
+    .login-foot { margin-top: .75rem; font-size: 12px; line-height: 1.6; color: #a8a29e; }
+
+    @media (max-width: 359px), (max-height: 620px) {
+      .login-screen { padding: 1rem; }
+      .lux-card { padding: 1.25rem; }
+      .lux-card .sf-wrap { width: 4rem; height: 4rem; margin-bottom: .75rem; }
+      .lux-card .lux-title { font-size: 1.8rem; }
+      .lux-sep { margin: 1rem 0; }
+      .login-hint { margin-top: 1rem; }
+    }
 
     @keyframes luxFadeUp { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: none; } }
     .lux-enter { animation: luxFadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
@@ -1729,7 +1736,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       <!-- คำใบ้รหัส (ลบได้ ถ้าจะบอกรหัสแฟนเอง) -->
       <p id="login-invite-hint" class="login-hint lux-thai">อ่ะ ๆ ใบ้ <span>อุ้กอุ้กอุ้กอุ้กอ้ากอ้ากอ้าก</span></p>
-      <p class="login-foot lux-serif">อุ้กอุ้กอุ้กอุ้กอ้ากอ้ากอ้าก</p>
+      <p class="login-foot lux-thai">อุ้กอุ้กอุ้กอุ้กอ้ากอ้ากอ้าก</p>
     </div>
   </section>
 
@@ -2540,7 +2547,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         if (!musicAudioCtx) {
           setAudioSessionPlayback();
           try {
-            musicAudioCtx = new AudioCtx({ latencyHint: 'playback' });
+            musicAudioCtx = new AudioCtx({ latencyHint: 'interactive' });
           } catch (e) {
             try { musicAudioCtx = new AudioCtx(); } catch (_) { return null; }
           }
@@ -3345,7 +3352,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
 
       function showQuestionScreen() {
-        for(const key of choices) if(appConfig[key+'Sound']) answerSlot(key);
+        prepareAnswers();
         setSafeImage(questionGifEl,appConfig.questionGif || defaultConfig.questionGif,true);
         questionScreen.inert = false;
         questionScreen.scrollTop = 0;
@@ -4167,6 +4174,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           hideScreen(christmasScreen);
           bridgeScene.show();
           warmTrack(appConfig.customMp3Url);
+          prepareAnswers();
         }, 700);
       });
 
@@ -4342,20 +4350,78 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         const clip=playingAnswer;
         playingAnswer=null;
         if (!clip) return;
-        clearTimeout(clip.timer);
-        clip.audio.onerror=clip.audio.onended=clip.audio.onplaying=null;
-        clip.audio.pause();
-        try { clip.audio.currentTime=0; } catch (_) {}
+        if (clip.source) {
+          clip.source.onended=null;
+          try { clip.source.stop(); } catch (_) {}
+          clip.source.disconnect();
+          clip.gain.disconnect();
+        } else {
+          clearTimeout(clip.timer);
+          clip.audio.onerror=clip.audio.onended=clip.audio.onplaying=null;
+          clip.audio.pause();
+          try { clip.audio.currentTime=0; } catch (_) {}
+        }
         $(clip.key+'Listen').textContent='ลองฟัง';
       }
       function answerSlot(key) {
-        const url=effectURL(appConfig[key+'Sound']);
+        const raw=appConfig[key+'Sound'];
+        if (slots[key]?.raw===raw) return slots[key];
+        const url=effectURL(raw);
         if (!url) return null;
-        if (slots[key]?.url===url) return slots[key];
-        const audio=new Audio();
-        audio.preload='auto';
-        audio.src=url;
-        return slots[key]={key,url,audio};
+        return slots[key]={key,raw,url};
+      }
+      function answerAudio(slot) {
+        if (!slot.audio) {
+          const audio=new Audio();
+          audio.preload='auto';
+          audio.src=slot.url;
+          slot.audio=audio;
+        }
+        return slot.audio;
+      }
+      // Skip only a quiet lead-in (up to 80 ms); keep a 5 ms margin for the attack.
+      function answerStart(buffer) {
+        const limit=Math.min(buffer.length,Math.floor(.08*buffer.sampleRate));
+        let first=limit;
+        for (let c=0;c<buffer.numberOfChannels;c++) {
+          const samples=buffer.getChannelData(c);
+          for (let i=0;i<first;i++) {
+            if (Math.abs(samples[i])>=.01) { first=i; break; }
+          }
+        }
+        return first===limit ? 0 : Math.max(0, first/buffer.sampleRate-.005);
+      }
+      function prepareAnswers() {
+        for (const key of choices) {
+          if (!appConfig[key+'Sound']) continue;
+          const slot=answerSlot(key);
+          if (!slot || slot.buffer || slot.decoding) continue;
+          // Bound decoded memory. Large files and URLs still play via HTMLAudio.
+          if (!musicAudioCtx || !slot.url.startsWith(audioPrefix) ||
+              slot.url.length-audioPrefix.length > 4*Math.ceil(512*1024/3)) {
+            answerAudio(slot);
+            continue;
+          }
+          slot.decoding=true;
+          const fallback=()=>{
+            if (!slot.decoding) return;
+            slot.decoding=false;
+            if (slots[key]===slot) answerAudio(slot);
+          };
+          try {
+            const raw=atob(slot.url.slice(audioPrefix.length));
+            const bytes=new Uint8Array(raw.length);
+            for (let i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
+            const pending=musicAudioCtx.decodeAudioData(bytes.buffer, buffer=>{
+              slot.decoding=false;
+              if (slots[key]===slot) {
+                slot.offset=answerStart(buffer);
+                slot.buffer=buffer;
+              }
+            }, fallback);
+            pending?.catch(fallback);
+          } catch (_) { fallback(); }
+        }
       }
       function soundPreviewFallback(key) {
         if (key==='yes') playSoundEffect('boing');
@@ -4376,9 +4442,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           else soundPreviewFallback(key);
           return;
         }
-        const {audio,url}=slot;
+        if (slot.buffer && ctx && ctx.state!=='closed') {
+          const source=ctx.createBufferSource(), gain=ctx.createGain();
+          const clip={key,source,gain};
+          source.buffer=slot.buffer;
+          gain.gain.value=appConfig.effectLevel/100;
+          source.connect(gain);
+          gain.connect(ctx.destination);
+          source.onended=()=>{ if (clip===playingAnswer) stopAnswer(); };
+          playingAnswer=clip;
+          try {
+            source.start(0,slot.offset);
+            if (preview) $(key+'Listen').textContent='หยุด';
+            return;
+          } catch (_) { stopAnswer(); }
+        }
+        const audio=answerAudio(slot), url=slot.url;
         if(audio.error) audio.load();
-        const clip={key,audio};
+        const clip={key,audio,slot};
         playingAnswer=clip;
         if (preview) $(key+'Listen').textContent='หยุด';
         const fail=()=>{
@@ -4402,7 +4483,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           }
           if(slot.gain) slot.gain.gain.value=appConfig.effectLevel/100;
           else audio.volume=appConfig.effectLevel/100;
-          audio.currentTime=0;
+          if (audio.currentTime>0) audio.currentTime=0;
           const playback=audio.play();
           if(playback) playback.catch(fail);
         } catch (_) { fail(); }
@@ -4544,6 +4625,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           setSafeImage(questionGifEl,appConfig.questionGif || defaultConfig.questionGif,true);
           preloadLetterAssets();
           warmTrack(appConfig.xmasCustomMp3Url);
+          if (musicAudioCtx) prepareAnswers();
         });
         if (!ms) { introScene.show(); return; }
         if (fromLogin) {
@@ -4725,6 +4807,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
       // [FIX] เริ่มโหลดรูปความทรงจำและฟอนต์ล่วงหน้า
       function preloadLetterAssets() {
+        if (musicAudioCtx && !userMutedMusic && appConfig.paperLevel) recording(musicAudioCtx,'page');
         const url = String(appConfig.letterGifUrl || '').trim();
         setSafeImage(letterGif, url, true);
 
@@ -5734,12 +5817,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           e.preventDefault();
           e.stopPropagation();
         }
-        ensureLoveMusic();
-        growLaughEmojiButton();
-
         if (isNoBtnDodging) return;
         isNoBtnDodging = true;
         if(appConfig.noSound) triggerAnswer('no');
+        ensureLoveMusic();
+        growLaughEmojiButton();
 
         noBtn.style.opacity = '0';
         noBtn.style.transform = 'scale(0.3)';
@@ -5925,7 +6007,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           appConfig[key+'Level'] = Number(field.value);
           $(key+'Value').textContent = field.value+'%';
           if (key === 'music' && isMusicPlaying) refreshVolume(100);
-          if (key === 'effect' && playingAnswer) {const slot=slots[playingAnswer.key];if(slot.gain)slot.gain.gain.value=appConfig.effectLevel/100;else slot.audio.volume=appConfig.effectLevel/100;}
+          if (key === 'effect' && playingAnswer) {
+            const gain=playingAnswer.gain || playingAnswer.slot?.gain;
+            if (gain) gain.gain.value=appConfig.effectLevel/100;
+            else playingAnswer.audio.volume=appConfig.effectLevel/100;
+          }
           if (key === 'pen') stopPenSound();
           if (key === 'paper') { pageRun++; silenceClip(currentSheet); currentSheet=null; }
         });
